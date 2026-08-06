@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Refund Processed - CineHub</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f4f4f4;
+            margin: 0;
+            padding: 20px;
+        }
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+            background-color: white;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+        .header {
+            background: linear-gradient(135deg, #4caf50 0%, #45a049 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+        .header h1 {
+            margin: 0;
+            font-size: 28px;
+        }
+        .content {
+            padding: 30px;
+        }
+        .info-box {
+            background-color: #d4edda;
+            border-left: 4px solid #28a745;
+            padding: 15px;
+            margin-bottom: 20px;
+        }
+        .footer {
+            background-color: #333;
+            color: white;
+            padding: 20px;
+            text-align: center;
+            font-size: 12px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>💰 Refund Processed</h1>
+            <p>Your refund has been initiated</p>
+        </div>
+        
+        <div class="content">
+            <p>Dear {{ payment.user.username }},</p>
+            <p>We have successfully processed your refund for <strong>{{ payment.reservation.show.movie.title }}</strong>.</p>
+            
+            <div class="info-box">
+                <p><strong>Order ID:</strong> {{ payment.gateway_order_id }}</p>
+                <p><strong>Payment ID:</strong> {{ payment.gateway_payment_id }}</p>
+                <p><strong>Refund Amount:</strong> ₹{{ payment.amount }}</p>
+                <p><strong>Status:</strong> {{ payment.status }}</p>
+            </div>
+            
+            <p>The refund has been initiated to your original payment method. It may take 5-7 business days to reflect in your account, depending on your bank's processing time.</p>
+            
+            <p style="margin-top: 30px; color: #666; font-size: 14px;">
+                If you have any questions about this refund, please contact our support team.
+            </p>
+        </div>
+        
+        <div class="footer">
+            <p>Thank you for choosing CineHub!</p>
+            <p>This is an automated email. Please do not reply.</p>
+        </div>
+    </div>
+</body>
+</html>

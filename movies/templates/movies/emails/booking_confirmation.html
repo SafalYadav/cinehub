@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Booking Confirmed - CineHub</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f4f4f4;
+            margin: 0;
+            padding: 20px;
+        }
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+            background-color: white;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+        .header h1 {
+            margin: 0;
+            font-size: 28px;
+        }
+        .content {
+            padding: 30px;
+        }
+        .movie-info {
+            background-color: #f9f9f9;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+        .movie-info h2 {
+            margin-top: 0;
+            color: #333;
+        }
+        .info-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 10px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid #eee;
+        }
+        .info-row:last-child {
+            border-bottom: none;
+        }
+        .info-label {
+            font-weight: bold;
+            color: #666;
+        }
+        .info-value {
+            color: #333;
+        }
+        .ticket-info {
+            background-color: #e8f5e9;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+        .ticket-info p {
+            margin: 5px 0;
+            color: #2e7d32;
+        }
+        .btn {
+            display: inline-block;
+            padding: 12px 30px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            text-decoration: none;
+            border-radius: 25px;
+            font-weight: bold;
+            margin-top: 20px;
+        }
+        .footer {
+            background-color: #333;
+            color: white;
+            padding: 20px;
+            text-align: center;
+            font-size: 12px;
+        }
+        .emoji {
+            font-size: 24px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🎬 Booking Confirmed!</h1>
+            <p>Your tickets are ready</p>
+        </div>
+        
+        <div class="content">
+            <p>Dear {{ booking.user.username }},</p>
+            <p>Your booking has been confirmed successfully. Here are your booking details:</p>
+            
+            <div class="movie-info">
+                <h2>{{ booking.movie.title }}</h2>
+                <div class="info-row">
+                    <span class="info-label">Booking ID:</span>
+                    <span class="info-value">{{ booking.booking_id }}</span>
+                </div>
+                <div class="info-row">
+                    <span class="info-label">Theatre:</span>
+                    <span class="info-value">{{ booking.theatre.name }}</span>
+                </div>
+                <div class="info-row">
+                    <span class="info-label">Screen:</span>
+                    <span class="info-value">{{ booking.screen.name }}</span>
+                </div>
+                <div class="info-row">
+                    <span class="info-label">Show Time:</span>
+                    <span class="info-value">{{ booking.show.show_datetime|date:"F d, Y" }} at {{ booking.show.show_datetime|time:"g:i A" }}</span>
+                </div>
+                <div class="info-row">
+                    <span class="info-label">Seats:</span>
+                    <span class="info-value">
+                        {% for seat in booking.booking_seats.all %}
+                            {{ seat.seat.row }}{{ seat.seat.number }}{% if not forloop.last %}, {% endif %}
+                        {% endfor %}
+                    </span>
+                </div>
+                <div class="info-row">
+                    <span class="info-label">Total Amount:</span>
+                    <span class="info-value">₹{{ booking.total_amount }}</span>
+                </div>
+            </div>
+            
+            <div class="ticket-info">
+                <p><span class="emoji">🎫</span> Your e-ticket is attached to this email</p>
+                <p><span class="emoji">📱</span> Download it or show the QR code at the theatre</p>
+            </div>
+            
+            <div style="text-align: center;">
+                <a href="{{ ticket_url }}" class="btn">Download Ticket</a>
+            </div>
+            
+            <p style="margin-top: 30px; color: #666; font-size: 14px;">
+                <strong>Important:</strong> Please arrive 15 minutes before showtime. Bring a valid ID proof for entry.
+            </p>
+        </div>
+        
+        <div class="footer">
+            <p>Thank you for choosing CineHub! 🍿</p>
+            <p>This is an automated email. Please do not reply.</p>
+        </div>
+    </div>
+</body>
+</html>

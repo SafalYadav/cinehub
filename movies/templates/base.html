@@ -5,122 +5,167 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>{% block title %}CineHub{% endblock %}</title>
     <style>
-        body {
-            font-family: Arial, sans-serif;
+        * {
             margin: 0;
             padding: 0;
-            background-color: #f5f5f5;
+            box-sizing: border-box;
         }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            color: #ffffff;
+            min-height: 100vh;
+        }
+        
         .navbar {
-            background-color: #333;
-            color: white;
-            padding: 1rem;
+            background: rgba(0, 0, 0, 0.3);
+            backdrop-filter: blur(10px);
+            padding: 1rem 2rem;
             display: flex;
             justify-content: space-between;
             align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
         }
+        
         .navbar a {
-            color: white;
+            color: #ffffff;
             text-decoration: none;
-            margin: 0 10px;
+            margin: 0 15px;
+            font-weight: 500;
+            transition: all 0.3s;
+            padding: 8px 16px;
+            border-radius: 20px;
         }
+        
         .navbar a:hover {
-            text-decoration: underline;
+            background: rgba(255, 255, 255, 0.1);
         }
+        
+        .navbar a.active {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+        
         .container {
             max-width: 1200px;
-            margin: 20px auto;
+            margin: 30px auto;
             padding: 20px;
-            background-color: white;
-            border-radius: 8px;
-            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 16px;
+            backdrop-filter: blur(10px);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
         }
-        .table {
-            width: 100%;
-            border-collapse: collapse;
+        
+        h1 {
+            color: #ffffff;
+            margin-bottom: 20px;
+            font-size: 32px;
+            font-weight: 700;
         }
-        .table th, .table td {
-            padding: 12px;
-            text-align: left;
-            border-bottom: 1px solid #ddd;
-        }
-        .table th {
-            background-color: #f5f5f5;
-        }
-        .btn {
-            padding: 8px 16px;
-            border: none;
-            border-radius: 4px;
-            cursor: pointer;
-            text-decoration: none;
-            display: inline-block;
-        }
-        .btn-primary {
-            background-color: #007bff;
-            color: white;
-        }
-        .btn-secondary {
-            background-color: #6c757d;
-            color: white;
-        }
-        .btn-sm {
-            padding: 4px 8px;
-            font-size: 12px;
-        }
+        
         .alert {
             padding: 15px;
             margin: 20px 0;
-            border-radius: 4px;
+            border-radius: 8px;
+            font-size: 14px;
         }
+        
         .alert-info {
-            background-color: #d1ecf1;
-            color: #0c5460;
+            background: rgba(13, 202, 240, 0.2);
+            color: #0dcaf0;
+            border: 1px solid #0dcaf0;
         }
+        
         .alert-success {
-            background-color: #d4edda;
-            color: #155724;
+            background: rgba(25, 135, 84, 0.2);
+            color: #198754;
+            border: 1px solid #198754;
         }
+        
         .alert-error {
-            background-color: #f8d7da;
-            color: #721c24;
+            background: rgba(220, 53, 69, 0.2);
+            color: #dc3545;
+            border: 1px solid #dc3545;
         }
-        .badge {
-            padding: 4px 8px;
-            border-radius: 4px;
+        
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-block;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            opacity: 0.9;
+            transform: translateY(-2px);
+        }
+        
+        .btn-secondary {
+            background: #6c757d;
+            color: white;
+        }
+        
+        .btn-secondary:hover {
+            background: #5a6268;
+        }
+        
+        .btn-sm {
+            padding: 6px 12px;
             font-size: 12px;
-            font-weight: bold;
         }
-        .badge-success {
-            background-color: #28a745;
-            color: white;
+        
+        .table {
+            width: 100%;
+            border-collapse: collapse;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 8px;
+            overflow: hidden;
         }
-        .badge-pending {
-            background-color: #ffc107;
-            color: black;
+        
+        .table th, .table td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
         }
-        .badge-failed {
-            background-color: #dc3545;
-            color: white;
+        
+        .table th {
+            background: rgba(0, 0, 0, 0.2);
+            font-weight: 600;
+            color: #ffffff;
         }
-        .badge-cancelled {
-            background-color: #6c757d;
-            color: white;
+        
+        .table tr:hover {
+            background: rgba(255, 255, 255, 0.05);
         }
     </style>
 </head>
 <body>
     <nav class="navbar">
         <div>
-            <a href="/">CineHub</a>
+            <a href="/" style="font-size: 24px; font-weight: bold;">🎬 CineHub</a>
             <a href="{% url 'movie_list' %}">Movies</a>
+            <a href="{% url 'movie_discovery' %}">Discover</a>
             {% if user.is_authenticated %}
+                <a href="{% url 'user_recommendations' %}">For You</a>
                 <a href="{% url 'booking_history' %}">My Bookings</a>
                 <a href="{% url 'payment_history' %}">Payment History</a>
             {% endif %}
         </div>
         <div>
             {% if user.is_authenticated %}
-                <span>Welcome, {{ user.username }}</span>
+                <span style="margin-right: 15px;">Welcome, {{ user.username }}</span>
                 <a href="/admin/logout/">Logout</a>
             {% else %}
                 <a href="/admin/login/">Login</a>

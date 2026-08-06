@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Payment Failed - CineHub</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f4f4f4;
+            margin: 0;
+            padding: 20px;
+        }
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+            background-color: white;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+        .header {
+            background: linear-gradient(135deg, #ff6b6b 0%, #ee5a5a 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+        .header h1 {
+            margin: 0;
+            font-size: 28px;
+        }
+        .content {
+            padding: 30px;
+        }
+        .info-box {
+            background-color: #fff3cd;
+            border-left: 4px solid #ffc107;
+            padding: 15px;
+            margin-bottom: 20px;
+        }
+        .btn {
+            display: inline-block;
+            padding: 12px 30px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            text-decoration: none;
+            border-radius: 25px;
+            font-weight: bold;
+        }
+        .footer {
+            background-color: #333;
+            color: white;
+            padding: 20px;
+            text-align: center;
+            font-size: 12px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>💳 Payment Failed</h1>
+            <p>We couldn't process your payment</p>
+        </div>
+        
+        <div class="content">
+            <p>Dear {{ payment.user.username }},</p>
+            <p>We're sorry, but your payment for <strong>{{ payment.reservation.show.movie.title }}</strong> could not be processed.</p>
+            
+            <div class="info-box">
+                <p><strong>Order ID:</strong> {{ payment.gateway_order_id }}</p>
+                <p><strong>Amount:</strong> ₹{{ payment.amount }}</p>
+                <p><strong>Status:</strong> {{ payment.status }}</p>
+            </div>
+            
+            <p>This could be due to:</p>
+            <ul>
+                <li>Insufficient funds</li>
+                <li>Card declined by bank</li>
+                <li>Network issues</li>
+                <li>Invalid payment details</li>
+            </ul>
+            
+            <p>Your seats have been released. You can try booking again.</p>
+            
+            <div style="text-align: center;">
+                <a href="/movie/{{ payment.reservation.show.movie.id }}/" class="btn">Try Again</a>
+            </div>
+            
+            <p style="margin-top: 30px; color: #666; font-size: 14px;">
+                If you continue to experience issues, please contact our support team.
+            </p>
+        </div>
+        
+        <div class="footer">
+            <p>Thank you for choosing CineHub!</p>
+            <p>This is an automated email. Please do not reply.</p>
+        </div>
+    </div>
+</body>
+</html>

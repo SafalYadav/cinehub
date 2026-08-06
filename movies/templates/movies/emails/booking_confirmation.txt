@@ -1,0 +1,27 @@
+BOOKING CONFIRMED - CineHub
+
+Dear {{ booking.user.username }},
+
+Your booking has been confirmed successfully!
+
+BOOKING DETAILS
+===============
+Booking ID: {{ booking.booking_id }}
+Movie: {{ booking.movie.title }}
+Theatre: {{ booking.theatre.name }}
+Screen: {{ booking.screen.name }}
+Show Time: {{ booking.show.show_datetime|date:"F d, Y" }} at {{ booking.show.show_datetime|time:"g:i A" }}
+Seats: {% for seat in booking.booking_seats.all %}{{ seat.seat.row }}{{ seat.seat.number }}{% if not forloop.last %}, {% endif %}{% endfor %}
+Total Amount: ₹{{ booking.total_amount }}
+
+Your e-ticket is attached to this email. You can also download it from your booking history.
+
+IMPORTANT:
+- Please arrive 15 minutes before showtime
+- Bring a valid ID proof for entry
+- This ticket is non-transferable and non-refundable
+
+Thank you for choosing CineHub!
+
+---
+This is an automated email. Please do not reply.

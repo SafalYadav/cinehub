@@ -4,47 +4,294 @@
 
 {% block content %}
 <div class="container">
-    <h1>My Bookings</h1>
+    <h1>🎬 My Bookings</h1>
     
     {% if bookings %}
-    <table class="table">
-        <thead>
-            <tr>
-                <th>Booking ID</th>
-                <th>Movie</th>
-                <th>Theatre</th>
-                <th>Show Time</th>
-                <th>Seats</th>
-                <th>Amount</th>
-                <th>Status</th>
-                <th>Actions</th>
-            </tr>
-        </thead>
-        <tbody>
-            {% for booking in bookings %}
-            <tr>
-                <td>{{ booking.booking_id }}</td>
-                <td>{{ booking.movie.title }}</td>
-                <td>{{ booking.theatre.name }}</td>
-                <td>{{ booking.show.show_datetime|date:"M d, Y H:i" }}</td>
-                <td>{{ booking.seat_count }}</td>
-                <td>₹{{ booking.total_amount }}</td>
-                <td>
-                    <span class="badge badge-{{ booking.status|lower }}">
-                        {{ booking.status }}
+    <div class="bookings-grid">
+        {% for booking in bookings %}
+        <div class="booking-card">
+            <div class="booking-header">
+                <div class="movie-poster">
+                    {% if booking.movie.posters.exists %}
+                    <img src="{{ booking.movie.posters.first.image.url }}" alt="{{ booking.movie.title }}">
+                    {% else %}
+                    <div class="no-poster">No Poster</div>
+                    {% endif %}
+                </div>
+                <div class="booking-info">
+                    <h3>{{ booking.movie.title }}</h3>
+                    <div class="meta-info">
+                        <span class="theatre">{{ booking.theatre.name }}</span>
+                        <span class="screen">{{ booking.screen.name }}</span>
+                    </div>
+                    <div class="show-time">
+                        📅 {{ booking.show.show_datetime|date:"F d, Y" }}
+                        🕐 {{ booking.show.show_datetime|time:"g:i A" }}
+                    </div>
+                </div>
+            </div>
+            
+            <div class="booking-details">
+                <div class="detail-row">
+                    <span class="label">Booking ID:</span>
+                    <span class="value">{{ booking.booking_id }}</span>
+                </div>
+                <div class="detail-row">
+                    <span class="label">Seats:</span>
+                    <span class="value">
+                        {% for seat in booking.booking_seats.all %}
+                            {{ seat.seat.row }}{{ seat.seat.number }}{% if not forloop.last %}, {% endif %}
+                        {% endfor %}
                     </span>
-                </td>
-                <td>
-                    <a href="{% url 'booking_details' booking.booking_id %}" class="btn btn-sm btn-primary">View Details</a>
-                </td>
-            </tr>
-            {% endfor %}
-        </tbody>
-    </table>
+                </div>
+                <div class="detail-row">
+                    <span class="label">Amount:</span>
+                    <span class="value amount">₹{{ booking.total_amount }}</span>
+                </div>
+                <div class="detail-row">
+                    <span class="label">Status:</span>
+                    <span class="value badge badge-{{ booking.status|lower }}">{{ booking.status }}</span>
+                </div>
+                <div class="detail-row">
+                    <span class="label">Payment:</span>
+                    <span class="value badge badge-{{ booking.payment.status|lower }}">{{ booking.payment.status }}</span>
+                </div>
+                <div class="detail-row">
+                    <span class="label">Booked On:</span>
+                    <span class="value">{{ booking.created_at|date:"M d, Y" }}</span>
+                </div>
+            </div>
+            
+            <div class="booking-actions">
+                <a href="{% url 'booking_details' booking.booking_id %}" class="btn btn-primary">View Details</a>
+                {% if booking.status == 'CONFIRMED' %}
+                <a href="{% url 'download_ticket' booking.booking_id %}" class="btn btn-secondary">Download Ticket</a>
+                {% endif %}
+            </div>
+        </div>
+        {% endfor %}
+    </div>
     {% else %}
-    <div class="alert alert-info">
-        You have no bookings yet. <a href="{% url 'movie_list' %}">Browse movies</a> to make a booking.
+    <div class="no-bookings">
+        <div class="no-bookings-icon">🎬</div>
+        <h2>No Bookings Yet</h2>
+        <p>You haven't made any bookings yet. Start exploring movies and book your first show!</p>
+        <a href="{% url 'movie_discovery' %}" class="btn btn-primary">Browse Movies</a>
     </div>
     {% endif %}
 </div>
+
+<style>
+.bookings-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+    gap: 25px;
+    margin-top: 30px;
+}
+
+.booking-card {
+    background: white;
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+    transition: transform 0.3s, box-shadow 0.3s;
+}
+
+.booking-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 8px 20px rgba(0,0,0,0.15);
+}
+
+.booking-header {
+    display: flex;
+    gap: 15px;
+    padding: 20px;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+}
+
+.movie-poster {
+    width: 80px;
+    height: 120px;
+    flex-shrink: 0;
+    border-radius: 8px;
+    overflow: hidden;
+}
+
+.movie-poster img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.no-poster {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 100%;
+    background: rgba(255,255,255,0.2);
+    color: white;
+    font-size: 10px;
+    text-align: center;
+}
+
+.booking-info {
+    flex: 1;
+    color: white;
+}
+
+.booking-info h3 {
+    margin: 0 0 8px 0;
+    font-size: 18px;
+    color: white;
+}
+
+.meta-info {
+    display: flex;
+    gap: 10px;
+    font-size: 13px;
+    margin-bottom: 8px;
+    opacity: 0.9;
+}
+
+.show-time {
+    font-size: 13px;
+    opacity: 0.9;
+}
+
+.booking-details {
+    padding: 20px;
+}
+
+.detail-row {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 12px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid #eee;
+}
+
+.detail-row:last-child {
+    border-bottom: none;
+    margin-bottom: 0;
+    padding-bottom: 0;
+}
+
+.label {
+    font-weight: 600;
+    color: #666;
+    font-size: 14px;
+}
+
+.value {
+    color: #333;
+    font-size: 14px;
+}
+
+.amount {
+    font-weight: bold;
+    color: #2e7d32;
+    font-size: 16px;
+}
+
+.badge {
+    padding: 4px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: bold;
+}
+
+.badge-confirmed {
+    background: #d4edda;
+    color: #155724;
+}
+
+.badge-pending {
+    background: #fff3cd;
+    color: #856404;
+}
+
+.badge-cancelled {
+    background: #f8d7da;
+    color: #721c24;
+}
+
+.badge-failed {
+    background: #f5c6cb;
+    color: #721c24;
+}
+
+.badge-success {
+    background: #d4edda;
+    color: #155724;
+}
+
+.badge-failed {
+    background: #f8d7da;
+    color: #721c24;
+}
+
+.badge-pending {
+    background: #fff3cd;
+    color: #856404;
+}
+
+.booking-actions {
+    display: flex;
+    gap: 10px;
+    padding: 20px;
+    border-top: 1px solid #eee;
+}
+
+.btn {
+    flex: 1;
+    padding: 10px 20px;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    text-decoration: none;
+    text-align: center;
+    font-weight: 600;
+    font-size: 14px;
+    transition: all 0.3s;
+}
+
+.btn-primary {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+}
+
+.btn-primary:hover {
+    opacity: 0.9;
+}
+
+.btn-secondary {
+    background: #6c757d;
+    color: white;
+}
+
+.btn-secondary:hover {
+    background: #5a6268;
+}
+
+.no-bookings {
+    text-align: center;
+    padding: 60px 20px;
+    color: #666;
+}
+
+.no-bookings-icon {
+    font-size: 64px;
+    margin-bottom: 20px;
+}
+
+.no-bookings h2 {
+    margin-bottom: 10px;
+    color: #333;
+}
+
+.no-bookings p {
+    margin-bottom: 25px;
+    font-size: 16px;
+}
+</style>
 {% endblock %}

@@ -5,6 +5,8 @@ from . import views
 from . import booking_views
 from . import payment_views
 from . import api_views
+from . import discovery_views
+from . import recommendation_views
 
 # API Router
 router = DefaultRouter()
@@ -25,6 +27,30 @@ urlpatterns = [
         "movie/<int:pk>/",
         views.movie_detail,
         name="movie_detail"
+    ),
+
+    path(
+        "discover/",
+        discovery_views.movie_discovery,
+        name="movie_discovery"
+    ),
+
+    path(
+        "movie-search/",
+        discovery_views.movie_search,
+        name="movie_search"
+    ),
+
+    path(
+        "recommendations/",
+        recommendation_views.user_recommendations,
+        name="user_recommendations"
+    ),
+
+    path(
+        "movie/<int:movie_id>/similar/",
+        recommendation_views.similar_movies,
+        name="similar_movies"
     ),
 
     path(
@@ -112,6 +138,12 @@ urlpatterns = [
         "payment/details/<str:payment_id>/",
         payment_views.payment_details,
         name="payment_details"
+    ),
+
+    path(
+        "booking/<str:booking_id>/download-ticket/",
+        payment_views.download_ticket,
+        name="download_ticket"
     ),
 
     # Simulation endpoints (for testing)

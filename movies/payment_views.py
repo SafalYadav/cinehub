@@ -1,16 +1,18 @@
 import json
+import os
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.db import transaction
-from django.http import JsonResponse
+from django.http import JsonResponse, FileResponse, Http404
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.csrf import csrf_exempt
 from django.views.decorators.http import require_POST
+from django.conf import settings
 
 from .models import Payment, Booking
 from .payment_service import PaymentService, BookingService
 from .payment_gateway import mock_gateway
-
+from .ticket_service import TicketService
 
 @login_required
 @require_POST
@@ -257,6 +259,39 @@ def payment_details(request, payment_id):
     except Payment.DoesNotExist:
         messages.error(request, "Payment not found.")
         return redirect('payment_history')
+
+
+@login_required
+def download_ticket(request, booking_id):
+    """
+    Download ticket PDF for a booking.
+    """
+    try:
+        booking = BookingService.get_booking_details(booking_id)
+        
+        # Check if user owns this booking
+        if booking.user != request.user:
+            messages.error(request, "You don't have permission to download this ticket.")
+            return redirect('booking_history')
+        
+        # Generate ticket if it doesn't exist
+        ticket_url = TicketService.generate_and_save_ticket(booking)
+        ticket_path = ticket_url.replace(settings.MEDIA_URL, settings.MEDIA_ROOT)
+        
+        if os.path.exists(ticket_path):
+            return FileResponse(
+                open(ticket_path, 'rb'),
+                content_type='application/pdf',
+                as_attachment=True,
+                filename=f"ticket_{booking.booking_id}.pdf"
+            )
+        else:
+            messages.error(request, "Ticket not found.")
+            return redirect('booking_details', booking_id=booking_id)
+            
+    except Booking.DoesNotExist:
+        messages.error(request, "Booking not found.")
+        return redirect('booking_history')
 
 
 # ============================================================================

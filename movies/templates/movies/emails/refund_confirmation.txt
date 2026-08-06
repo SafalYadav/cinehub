@@ -1,0 +1,21 @@
+REFUND PROCESSED - CineHub
+
+Dear {{ payment.user.username }},
+
+We have successfully processed your refund.
+
+REFUND DETAILS
+=============
+Order ID: {{ payment.gateway_order_id }}
+Payment ID: {{ payment.gateway_payment_id }}
+Refund Amount: ₹{{ payment.amount }}
+Status: {{ payment.status }}
+
+The refund has been initiated to your original payment method. It may take 5-7 business days to reflect in your account, depending on your bank's processing time.
+
+If you have any questions about this refund, please contact our support team.
+
+Thank you for choosing CineHub!
+
+---
+This is an automated email. Please do not reply.

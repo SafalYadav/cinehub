@@ -9,6 +9,7 @@ from .models import (
     Seat,
     Payment,
     Booking,
+    BookingSeat,
 )
 
 
@@ -73,14 +74,22 @@ def reserve_seats(user, show, seat_ids):
 
     for seat in seats:
 
+        # Check if seat is already reserved or booked via Reservation
         already_reserved = ReservationSeat.objects.filter(
             seat=seat,
             reservation__show=show,
             reservation__status__in=["RESERVED", "BOOKED"]
         ).exists()
+        
+        # Also check if seat is booked via Booking (permanent booking)
+        already_booked = BookingSeat.objects.filter(
+            seat=seat,
+            booking__show=show,
+            booking__status="CONFIRMED"
+        ).exists()
 
-        if already_reserved:
-            raise Exception(f"Seat {seat} is already reserved.")
+        if already_reserved or already_booked:
+            raise Exception(f"Seat {seat} is already reserved or booked.")
 
         ReservationSeat.objects.create(
             reservation=reservation,

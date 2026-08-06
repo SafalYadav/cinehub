@@ -4,53 +4,291 @@
 
 {% block content %}
 <div class="container">
-    <h1>Payment Details</h1>
+    <h1>💳 Payment Details</h1>
     
-    <div class="card">
-        <div class="card-header">
-            <h2>{{ payment.gateway_order_id }}</h2>
-        </div>
-        <div class="card-body">
-            <div class="row">
-                <div class="col-md-6">
-                    <p><strong>Order ID:</strong> {{ payment.gateway_order_id }}</p>
-                    <p><strong>Payment ID:</strong> {{ payment.gateway_payment_id|default:"-" }}</p>
-                    <p><strong>Transaction ID:</strong> {{ payment.transaction_id|default:"-" }}</p>
-                    <p><strong>Amount:</strong> ₹{{ payment.amount }}</p>
-                    <p><strong>Currency:</strong> {{ payment.currency }}</p>
+    <div class="payment-details-container">
+        <div class="payment-summary">
+            <div class="summary-card">
+                <h2>{{ payment.gateway_order_id }}</h2>
+                <div class="status-indicator status-{{ payment.status|lower }}">
+                    {% if payment.status == 'SUCCESS' %}✓{% elif payment.status == 'FAILED' %}✗{% elif payment.status == 'PENDING' %}⏳{% elif payment.status == 'REFUNDED' %}↩{% else %}○{% endif %}
                 </div>
-                <div class="col-md-6">
-                    <p><strong>Status:</strong> {{ payment.status }}</p>
-                    <p><strong>Webhook Received:</strong> {{ payment.webhook_received|yesno:"Yes,No" }}</p>
-                    <p><strong>Created At:</strong> {{ payment.created_at|date:"M d, Y H:i" }}</p>
-                    <p><strong>Updated At:</strong> {{ payment.updated_at|date:"M d, Y H:i" }}</p>
+                <div class="payment-status">{{ payment.status }}</div>
+            </div>
+            
+            <div class="payment-actions">
+                <a href="{% url 'payment_history' %}" class="btn btn-secondary">← Back to Payments</a>
+            </div>
+        </div>
+        
+        <div class="detailed-info">
+            <div class="info-section">
+                <h3>📋 Payment Information</h3>
+                <div class="info-grid">
+                    <div class="info-item">
+                        <span class="label">Order ID</span>
+                        <span class="value code">{{ payment.gateway_order_id }}</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="label">Payment ID</span>
+                        <span class="value code">{{ payment.gateway_payment_id|default:"-" }}</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="label">Transaction ID</span>
+                        <span class="value code">{{ payment.transaction_id|default:"-" }}</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="label">Amount</span>
+                        <span class="value amount">₹{{ payment.amount }}</span>
+                    </div>
+                    <div class="item">
+                        <span class="label">Currency</span>
+                        <span class="value">{{ payment.currency }}</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="label">Status</span>
+                        <span class="value badge badge-{{ payment.status|lower }}">{{ payment.status }}</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="label">Created At</span>
+                        <span class="value">{{ payment.created_at|date:"F d, Y H:i" }}</span>
+                    </div>
+                    {% if payment.webhook_received %}
+                    <div class="info-item">
+                        <span class="label">Webhook</span>
+                        <span class="value">✓ Received at {{ payment.webhook_received_at|date:"H:i" }}</span>
+                    </div>
+                    {% endif %}
                 </div>
             </div>
             
-            <h3>Transaction History</h3>
-            <table class="table">
-                <thead>
-                    <tr>
-                        <th>Type</th>
-                        <th>Status</th>
-                        <th>Amount</th>
-                        <th>Date</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    {% for transaction in payment.transactions.all %}
-                    <tr>
-                        <td>{{ transaction.get_transaction_type_display }}</td>
-                        <td>{{ transaction.status }}</td>
-                        <td>₹{{ transaction.amount|default:"-" }}</td>
-                        <td>{{ transaction.created_at|date:"M d, Y H:i" }}</td>
-                    </tr>
-                    {% endfor %}
-                </tbody>
-            </table>
+            <div class="info-section">
+                <h3>🎬 Movie Information</h3>
+                <div class="info-grid">
+                    <div class="info-item">
+                        <span class="label">Movie</span>
+                        <span class="value">{{ payment.reservation.show.movie.title }}</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="label">Theatre</span>
+                        <span class="value">{{ payment.reservation.show.screen.theater.name }}</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="label">Screen</span>
+                        <span class="value">{{ payment.reservation.show.screen.name }}</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="label">Show Time</span>
+                        <span class="value">{{ payment.reservation.show.show_datetime|date:"F d, Y H:i" }}</span>
+                    </div>
+                </div>
+            </div>
             
-            <a href="{% url 'payment_history' %}" class="btn btn-secondary">Back to Payment History</a>
+            <div class="info-section">
+                <h3>📜 Transaction History</h3>
+                <div class="transactions-list">
+                    {% for transaction in payment.transactions.all %}
+                    <div class="transaction-item">
+                        <div class="transaction-type">{{ transaction.get_transaction_type_display }}</div>
+                        <div class="transaction-details">
+                            <span class="transaction-status">{{ transaction.status }}</span>
+                            <span class="transaction-amount">
+                                {% if transaction.amount %}₹{{ transaction.amount }}{% endif %}
+                            </span>
+                            <span class="transaction-time">{{ transaction.created_at|date:"M d, Y H:i" }}</span>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
         </div>
     </div>
 </div>
+
+<style>
+.payment-details-container {
+    display: grid;
+    grid-template-columns: 1fr 2fr;
+    gap: 30px;
+}
+
+.payment-summary {
+    background: rgba(255, 255, 255, 0.05);
+    border-radius: 12px;
+    padding: 25px;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.summary-card h2 {
+    margin: 0 0 20px 0;
+    font-size: 20px;
+    color: #ffffff;
+    word-break: break-all;
+}
+
+.status-indicator {
+    width: 60px;
+    height: 60px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 28px;
+    font-weight: bold;
+    margin-bottom: 15px;
+}
+
+.status-success {
+    background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
+}
+
+.status-failed {
+    background: linear-gradient(135deg, #dc3545 0%, #c82333 100%);
+}
+
+.status-pending {
+    background: linear-gradient(135deg, #ffc107 0%, #ff9800 100%);
+}
+
+.status-cancelled {
+    background: linear-gradient(135deg, #6c757d 0%, #5a6268 100%);
+}
+
+.status-refunded {
+    background: linear-gradient(135deg, #17a2b8 0%, #138496 100%);
+}
+
+.payment-status {
+    font-size: 18px;
+    font-weight: 600;
+    text-transform: uppercase;
+    margin-bottom: 20px;
+}
+
+.payment-actions {
+    display: flex;
+    gap: 10px;
+}
+
+.detailed-info {
+    display: flex;
+    flex-direction: column;
+    gap: 25px;
+}
+
+.info-section {
+    background: rgba(255, 255, 255, 0.05);
+    border-radius: 12px;
+    padding: 25px;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.info-section h3 {
+    margin: 0 0 20px 0;
+    font-size: 18px;
+    color: #ffffff;
+}
+
+.info-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 20px;
+}
+
+.info-item {
+    display: flex;
+    flex-direction: column;
+}
+
+.label {
+    font-size: 12px;
+    color: #b8b8b8;
+    margin-bottom: 5px;
+}
+
+.value {
+    font-size: 16px;
+    color: #ffffff;
+    font-weight: 500;
+}
+
+.code {
+    font-family: monospace;
+    font-size: 14px;
+}
+
+.amount {
+    font-size: 18px;
+    font-weight: bold;
+    color: #4ade80;
+}
+
+.badge {
+    padding: 8px 16px;
+    border-radius: 20px;
+    font-size: 14px;
+    font-weight: bold;
+}
+
+.badge-success {
+    background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
+}
+
+.badge-failed {
+    background: linear-gradient(135deg, #dc3545 0%, #c82333 100%);
+}
+
+.badge-pending {
+    background: linear-gradient(135deg, #ffc107 0%, #ff9800 100%);
+    color: #000;
+}
+
+.badge-cancelled {
+    background: linear-gradient(135deg, #6c757d 0%, #5a6268 100%);
+}
+
+.badge-refunded {
+    background: linear-gradient(135deg, #17a2b8 0%, #138496 100%);
+}
+
+.transactions-list {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+}
+
+.transaction-item {
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 8px;
+    padding: 15px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.transaction-type {
+    font-weight: 600;
+    color: #ffffff;
+}
+
+.transaction-details {
+    display: flex;
+    gap: 15px;
+    font-size: 14px;
+    color: #b8b8b8;
+}
+
+.transaction-status {
+    padding: 4px 12px;
+    border-radius: 12px;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.transaction-amount {
+    color: #4ade80;
+    font-weight: 600;
+}
+</style>
 {% endblock %}

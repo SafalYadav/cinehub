@@ -201,6 +201,7 @@ class PaymentAdmin(admin.ModelAdmin):
         "gateway_order_id",
         "gateway_payment_id",
         "user",
+        "booking",
         "status",
         "amount",
         "currency",
@@ -310,6 +311,7 @@ class BookingAdmin(admin.ModelAdmin):
         "theatre",
         "screen",
         "show",
+        "payment",
         "status",
         "total_amount",
         "seat_count",
@@ -328,6 +330,7 @@ class BookingAdmin(admin.ModelAdmin):
         "user__username",
         "movie__title",
         "theatre__name",
+        "payment__gateway_order_id",
     )
 
     readonly_fields = (

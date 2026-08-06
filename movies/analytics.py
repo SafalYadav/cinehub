@@ -64,6 +64,7 @@ class AnalyticsService:
     def get_booking_trend(days=30):
         """
         Get booking trend over specified number of days.
+        Optimized with only() to reduce memory usage.
         
         Args:
             days: Number of days to analyze
@@ -74,13 +75,14 @@ class AnalyticsService:
         start_date = timezone.now() - timedelta(days=days)
         
         return Booking.objects.filter(
-            created_at__gte=start_date
+            created_at__gte=start_date,
+            status='CONFIRMED'
         ).annotate(
             date=TruncDate('created_at')
         ).values('date').annotate(
             booking_count=Count('id'),
             revenue=Sum('total_amount')
-        ).order_by('date')
+        ).order_by('date').only('date', 'booking_count', 'revenue')
     
     @staticmethod
     def get_occupancy_rate(start_date=None, end_date=None):
@@ -132,6 +134,7 @@ class AnalyticsService:
     def get_most_booked_movies(limit=10, start_date=None, end_date=None):
         """
         Get most booked movies.
+        Optimized with only() to reduce memory usage.
         
         Args:
             limit: Number of results to return
@@ -152,12 +155,15 @@ class AnalyticsService:
             booking_count=Count('id'),
             total_revenue=Sum('total_amount'),
             total_seats=Sum('seat_count')
-        ).order_by('-booking_count')[:limit]
+        ).order_by('-booking_count')[:limit].only(
+            'movie__title', 'booking_count', 'total_revenue', 'total_seats'
+        )
     
     @staticmethod
     def get_top_theatres(limit=10, start_date=None, end_date=None):
         """
         Get top performing theatres.
+        Optimized with only() to reduce memory usage.
         
         Args:
             limit: Number of results to return
@@ -178,12 +184,15 @@ class AnalyticsService:
             booking_count=Count('id'),
             total_revenue=Sum('total_amount'),
             total_seats=Sum('seat_count')
-        ).order_by('-total_revenue')[:limit]
+        ).order_by('-total_revenue')[:limit].only(
+            'theatre__name', 'theatre__location', 'booking_count', 'total_revenue', 'total_seats'
+        )
     
     @staticmethod
     def get_peak_booking_hours(start_date=None, end_date=None):
         """
         Get peak booking hours.
+        Optimized with only() to reduce memory usage.
         
         Args:
             start_date: Optional start date filter
@@ -203,7 +212,7 @@ class AnalyticsService:
             hour=ExtractHour('created_at')
         ).values('hour').annotate(
             booking_count=Count('id')
-        ).order_by('hour')
+        ).order_by('hour').only('hour', 'booking_count')
     
     @staticmethod
     def get_cancellation_statistics(start_date=None, end_date=None):

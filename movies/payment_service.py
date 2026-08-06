@@ -2,10 +2,11 @@ import logging
 from datetime import timedelta
 from decimal import Decimal
 
+from django.conf import settings
 from django.db import transaction
 from django.utils import timezone
 
-from .models import Payment, PaymentTransaction, Booking, BookingSeat
+from .models import Payment, PaymentTransaction, Booking, BookingSeat, Reservation
 from .payment_gateway import mock_gateway
 
 logger = logging.getLogger(__name__)
@@ -171,7 +172,15 @@ class PaymentService:
     
     @staticmethod
     def _handle_payment_success(payment, payment_data):
-        """Handle successful payment webhook."""
+        """Handle successful payment webhook with idempotent booking creation."""
+        # Lock the payment row to prevent race conditions
+        payment = Payment.objects.select_for_update().get(id=payment.id)
+        
+        # Check if payment is already processed
+        if payment.status == "SUCCESS" and payment.webhook_received:
+            logger.info(f"Payment already processed: {payment.gateway_payment_id}")
+            return True, "Payment already processed"
+        
         # Update payment
         payment.status = "SUCCESS"
         payment.transaction_id = payment_data.get("entity", {}).get("acquirer_data", {}).get("auth_code")
@@ -193,12 +202,45 @@ class PaymentService:
         # Confirm booking only if not already confirmed
         from .services import confirm_booking
         try:
-            # Check if booking already exists
+            # Check if booking already exists at database level (using OneToOneField)
             if not hasattr(payment, 'booking') or not payment.booking:
-                confirm_booking(payment.reservation)
+                # Lock the reservation to prevent concurrent modifications
+                reservation = Reservation.objects.select_for_update().get(id=payment.reservation.id)
+                
+                # Double-check if reservation is still valid
+                if reservation.status != "RESERVED":
+                    logger.warning(f"Reservation {reservation.id} is not in RESERVED state")
+                    return False, "Reservation no longer valid"
+                
+                # Confirm the reservation
+                confirm_booking(reservation)
                 
                 # Create booking record
-                BookingService.create_booking(payment)
+                booking = BookingService.create_booking(payment)
+                
+                # Generate ticket after booking creation
+                from .ticket_service import TicketService
+                try:
+                    # Only generate ticket if enabled in settings
+                    if getattr(settings, 'TICKET_GENERATION_ENABLED', True):
+                        TicketService.generate_and_save_ticket(booking)
+                        logger.info(f"Ticket generated for booking: {booking.booking_id}")
+                    else:
+                        logger.info(f"Ticket generation disabled for booking: {booking.booking_id}")
+                except Exception as e:
+                    logger.error(f"Failed to generate ticket: {str(e)}")
+                    # Don't fail the payment if ticket generation fails
+                
+                # Send booking confirmation email asynchronously
+                from .email_service import EmailService
+                try:
+                    EmailService.send_booking_confirmation(booking)
+                    logger.info(f"Booking confirmation email triggered for booking: {booking.booking_id}")
+                except Exception as e:
+                    logger.error(f"Failed to trigger booking confirmation email: {str(e)}")
+                    # Don't fail the payment if email sending fails - continue with graceful degradation
+            else:
+                logger.info(f"Booking already exists for payment: {payment.gateway_payment_id}")
             
             logger.info(f"Payment successful and booking confirmed: {payment.gateway_payment_id}")
             return True, "Payment successful"
@@ -230,6 +272,16 @@ class PaymentService:
         from .services import cancel_reservation
         try:
             cancel_reservation(payment.reservation)
+            
+            # Send payment failure email asynchronously
+            from .email_service import EmailService
+            try:
+                EmailService.send_payment_failure(payment)
+                logger.info(f"Payment failure email triggered for payment: {payment.gateway_payment_id}")
+            except Exception as e:
+                logger.error(f"Failed to trigger payment failure email: {str(e)}")
+                # Don't fail the payment if email sending fails - continue with graceful degradation
+            
             logger.info(f"Payment failed, seats released: {payment.gateway_payment_id}")
             return True, "Payment failed, seats released"
         except Exception as e:
@@ -260,6 +312,16 @@ class PaymentService:
         from .services import cancel_reservation
         try:
             cancel_reservation(payment.reservation)
+            
+            # Send payment cancellation email asynchronously
+            from .email_service import EmailService
+            try:
+                EmailService.send_payment_failure(payment)  # Reuse payment failure email
+                logger.info(f"Payment cancellation email triggered for payment: {payment.gateway_payment_id}")
+            except Exception as e:
+                logger.error(f"Failed to trigger payment cancellation email: {str(e)}")
+                # Don't fail the payment if email sending fails - continue with graceful degradation
+            
             logger.info(f"Payment cancelled, seats released: {payment.gateway_payment_id}")
             return True, "Payment cancelled, seats released"
         except Exception as e:
@@ -336,6 +398,15 @@ class PaymentService:
             response_data=gateway_payment
         )
         
+        # Send refund confirmation email asynchronously
+        from .email_service import EmailService
+        try:
+            EmailService.send_refund_confirmation(payment)
+            logger.info(f"Refund confirmation email triggered for payment: {payment.gateway_payment_id}")
+        except Exception as e:
+            logger.error(f"Failed to trigger refund confirmation email: {str(e)}")
+            # Don't fail the refund if email sending fails - continue with graceful degradation
+        
         logger.info(f"Payment refunded: {payment.gateway_payment_id}")
         return payment
 
@@ -350,6 +421,7 @@ class BookingService:
     def create_booking(payment):
         """
         Create a booking record from a successful payment.
+        This method is idempotent - it won't create duplicate bookings.
         
         Args:
             payment: Payment instance
@@ -357,6 +429,11 @@ class BookingService:
         Returns:
             Booking instance
         """
+        # Check if booking already exists (idempotent check)
+        if hasattr(payment, 'booking') and payment.booking:
+            logger.info(f"Booking already exists for payment: {payment.gateway_payment_id}")
+            return payment.booking
+        
         reservation = payment.reservation
         show = reservation.show
         
@@ -401,17 +478,31 @@ class BookingService:
     
     @staticmethod
     def get_user_bookings(user):
-        """Get all bookings for a user."""
-        return Booking.objects.filter(user=user).select_related(
-            'movie', 'theatre', 'screen', 'show', 'payment'
-        ).prefetch_related('booking_seats__seat').order_by('-created_at')
+        """Get all bookings for a user with optimized queries."""
+        return Booking.objects.filter(
+            user=user
+        ).select_related(
+            'movie', 'theatre', 'screen', 'show', 'payment', 'reservation'
+        ).prefetch_related(
+            'booking_seats__seat',
+            'movie__posters'
+        ).order_by('-created_at')
     
     @staticmethod
     def get_user_payment_history(user):
-        """Get all payments for a user."""
-        return Payment.objects.filter(user=user).select_related(
-            'reservation__show__movie'
-        ).order_by('-created_at')
+        """Get all payments for a user with optimized queries."""
+        return Payment.objects.filter(
+            user=user
+        ).select_related(
+            'reservation__show__movie',
+            'reservation__show__screen__theater'
+        ).prefetch_related(
+            'transactions'
+        ).order_by('-created_at').only(
+            'gateway_order_id', 'gateway_payment_id', 'transaction_id', 
+            'status', 'amount', 'currency', 'webhook_received', 
+            'created_at', 'reservation__show__movie__title'
+        )
     
     @staticmethod
     def get_booking_details(booking_id):

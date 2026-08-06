@@ -1,0 +1,383 @@
+{% extends "base.html" %}
+
+{% block title %}Movie Discovery{% endblock %}
+
+{% block content %}
+<div class="container">
+    <h1>🎬 Movie Discovery</h1>
+    
+    <!-- Search and Filter Section -->
+    <div class="filter-section">
+        <div class="search-bar">
+            <input type="text" id="searchInput" placeholder="Search movies..." value="{{ search_query }}" class="form-control">
+            <button onclick="applyFilters()" class="btn btn-primary">Search</button>
+        </div>
+        
+        <div class="filters-grid">
+            <!-- Genre Filter -->
+            <div class="filter-group">
+                <label>Genre</label>
+                <select id="genreFilter" class="form-control">
+                    <option value="">All Genres</option>
+                    {% for genre in genres %}
+                    <option value="{{ genre.name }}" {% if selected_genre == genre.name %}selected{% endif %}>{{ genre.name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            
+            <!-- Language Filter -->
+            <div class="filter-group">
+                <label>Language</label>
+                <select id="languageFilter" class="form-control">
+                    <option value="">All Languages</option>
+                    {% for language in languages %}
+                    <option value="{{ language.code }}" {% if selected_language == language.code %}selected{% endif %}>{{ language.name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            
+            <!-- City Filter -->
+            <div class="filter-group">
+                <label>City</label>
+                <input type="text" id="cityFilter" placeholder="Enter city" value="{{ selected_city }}" class="form-control">
+            </div>
+            
+            <!-- Theatre Filter -->
+            <div class="filter-group">
+                <label>Theatre</label>
+                <select id="theatreFilter" class="form-control">
+                    <option value="">All Theatres</option>
+                    {% for theatre in theatres %}
+                    <option value="{{ theatre.name }}" {% if selected_theatre == theatre.name %}selected{% endif %}>{{ theatre.name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            
+            <!-- Rating Filter -->
+            <div class="filter-group">
+                <label>Minimum Rating</label>
+                <select id="ratingFilter" class="form-control">
+                    <option value="">Any Rating</option>
+                    <option value="7" {% if selected_rating == '7' %}selected{% endif %}>7+ ⭐</option>
+                    <option value="8" {% if selected_rating == '8' %}selected{% endif %}>8+ ⭐</option>
+                    <option value="9" {% if selected_rating == '9' %}selected{% endif %}>9+ ⭐</option>
+                </select>
+            </div>
+            
+            <!-- Date Range -->
+            <div class="filter-group">
+                <label>From Date</label>
+                <input type="date" id="dateFrom" value="{{ date_from }}" class="form-control">
+            </div>
+            
+            <div class="filter-group">
+                <label>To Date</label>
+                <input type="date" id="dateTo" value="{{ date_to }}" class="form-control">
+            </div>
+            
+            <!-- Sort -->
+            <div class="filter-group">
+                <label>Sort By</label>
+                <select id="sortBy" class="form-control">
+                    <option value="popularity" {% if selected_sort == 'popularity' %}selected{% endif %}>Popularity</option>
+                    <option value="newest" {% if selected_sort == 'newest' %}selected{% endif %}>Newest Release</option>
+                    <option value="rating" {% if selected_sort == 'rating' %}selected{% endif %}>Highest Rating</option>
+                    <option value="price_low" {% if selected_sort == 'price_low' %}selected{% endif %}>Lowest Price</option>
+                    <option value="price_high" {% if selected_sort == 'price_high' %}selected{% endif %}>Highest Price</option>
+                </select>
+            </div>
+        </div>
+        
+        <div class="filter-actions">
+            <button onclick="applyFilters()" class="btn btn-primary">Apply Filters</button>
+            <button onclick="resetFilters()" class="btn btn-secondary">Reset</button>
+        </div>
+    </div>
+    
+    <!-- Results Count -->
+    <div class="results-info">
+        <p>Found <strong>{{ total_results }}</strong> movies</p>
+    </div>
+    
+    <!-- Movies Grid -->
+    <div class="movies-grid">
+        {% for movie in movies %}
+        <div class="movie-card">
+            <div class="movie-poster">
+                {% if movie.posters.exists %}
+                <img src="{{ movie.posters.first.image.url }}" alt="{{ movie.title }}">
+                {% else %}
+                <div class="no-poster">No Poster</div>
+                {% endif %}
+                
+                {% if movie.is_trending %}
+                <span class="badge trending">🔥 Trending</span>
+                {% endif %}
+            </div>
+            
+            <div class="movie-info">
+                <h3>{{ movie.title }}</h3>
+                <div class="movie-meta">
+                    <span class="rating">⭐ {{ movie.average_rating }}</span>
+                    <span class="year">{{ movie.release_date.year }}</span>
+                    <span class="duration">{{ movie.duration }} min</span>
+                </div>
+                
+                <div class="genres">
+                    {% for genre in movie.genres.all %}
+                    <span class="genre-tag">{{ genre.name }}</span>
+                    {% endfor %}
+                </div>
+                
+                <div class="language">{{ movie.language.name }}</div>
+                
+                <a href="{% url 'movie_detail' movie.id %}" class="btn btn-primary">View Details</a>
+            </div>
+        </div>
+        {% empty %}
+        <div class="no-results">
+            <p>No movies found matching your criteria.</p>
+            <button onclick="resetFilters()" class="btn btn-secondary">Clear Filters</button>
+        </div>
+        {% endfor %}
+    </div>
+    
+    <!-- Pagination -->
+    {% if movies.has_other_pages %}
+    <div class="pagination">
+        {% if movies.has_previous %}
+        <a href="?page=1{% for key, value in request.GET.items %}{% if key != 'page' %}&{{ key }}={{ value }}{% endif %}{% endfor %}" class="btn btn-secondary">First</a>
+        <a href="?page={{ movies.previous_page_number }}{% for key, value in request.GET.items %}{% if key != 'page' %}&{{ key }}={{ value }}{% endif %}{% endfor %}" class="btn btn-secondary">Previous</a>
+        {% endif %}
+        
+        <span class="page-info">Page {{ movies.number }} of {{ movies.paginator.num_pages }}</span>
+        
+        {% if movies.has_next %}
+        <a href="?page={{ movies.next_page_number }}{% for key, value in request.GET.items %}{% if key != 'page' %}&{{ key }}={{ value }}{% endif %}{% endfor %}" class="btn btn-secondary">Next</a>
+        <a href="?page={{ movies.paginator.num_pages }}{% for key, value in request.GET.items %}{% if key != 'page' %}&{{ key }}={{ value }}{% endif %}{% endfor %}" class="btn btn-secondary">Last</a>
+        {% endif %}
+    </div>
+    {% endif %}
+</div>
+
+<style>
+.filter-section {
+    background: #f8f9fa;
+    padding: 20px;
+    border-radius: 8px;
+    margin-bottom: 30px;
+}
+
+.search-bar {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 20px;
+}
+
+.search-bar input {
+    flex: 1;
+    padding: 12px;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+    font-size: 16px;
+}
+
+.filters-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 15px;
+    margin-bottom: 20px;
+}
+
+.filter-group {
+    display: flex;
+    flex-direction: column;
+}
+
+.filter-group label {
+    font-weight: bold;
+    margin-bottom: 5px;
+    color: #333;
+}
+
+.filter-group select,
+.filter-group input {
+    padding: 8px;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+}
+
+.filter-actions {
+    display: flex;
+    gap: 10px;
+}
+
+.results-info {
+    margin-bottom: 20px;
+    font-size: 18px;
+    color: #666;
+}
+
+.movies-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+    gap: 25px;
+    margin-bottom: 30px;
+}
+
+.movie-card {
+    background: white;
+    border-radius: 8px;
+    overflow: hidden;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    transition: transform 0.3s, box-shadow 0.3s;
+}
+
+.movie-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 4px 16px rgba(0,0,0,0.2);
+}
+
+.movie-poster {
+    position: relative;
+    height: 350px;
+    background: #f0f0f0;
+    overflow: hidden;
+}
+
+.movie-poster img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.no-poster {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 100%;
+    color: #999;
+    font-size: 18px;
+}
+
+.badge.trending {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    background: #ff6b6b;
+    color: white;
+    padding: 5px 10px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: bold;
+}
+
+.movie-info {
+    padding: 15px;
+}
+
+.movie-info h3 {
+    margin: 0 0 10px 0;
+    font-size: 18px;
+    color: #333;
+}
+
+.movie-meta {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 10px;
+    font-size: 14px;
+    color: #666;
+}
+
+.rating {
+    color: #ffc107;
+    font-weight: bold;
+}
+
+.genres {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+    margin-bottom: 10px;
+}
+
+.genre-tag {
+    background: #e9ecef;
+    padding: 3px 8px;
+    border-radius: 12px;
+    font-size: 12px;
+    color: #495057;
+}
+
+.language {
+    font-size: 14px;
+    color: #666;
+    margin-bottom: 15px;
+}
+
+.no-results {
+    grid-column: 1 / -1;
+    text-align: center;
+    padding: 40px;
+    color: #666;
+}
+
+.pagination {
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+    align-items: center;
+}
+
+.page-info {
+    padding: 0 20px;
+    color: #666;
+}
+</style>
+
+<script>
+function applyFilters() {
+    const params = new URLSearchParams();
+    
+    const search = document.getElementById('searchInput').value;
+    const genre = document.getElementById('genreFilter').value;
+    const language = document.getElementById('languageFilter').value;
+    const city = document.getElementById('cityFilter').value;
+    const theatre = document.getElementById('theatreFilter').value;
+    const rating = document.getElementById('ratingFilter').value;
+    const dateFrom = document.getElementById('dateFrom').value;
+    const dateTo = document.getElementById('dateTo').value;
+    const sort = document.getElementById('sortBy').value;
+    
+    if (search) params.set('search', search);
+    if (genre) params.set('genre', genre);
+    if (language) params.set('language', language);
+    if (city) params.set('city', city);
+    if (theatre) params.set('theatre', theatre);
+    if (rating) params.set('rating', rating);
+    if (dateFrom) params.set('date_from', dateFrom);
+    if (dateTo) params.set('date_to', dateTo);
+    if (sort) params.set('sort', sort);
+    
+    window.location.href = `{% url 'movie_discovery' %}?${params.toString()}`;
+}
+
+function resetFilters() {
+    window.location.href = '{% url 'movie_discovery' %}';
+}
+
+// Live search
+document.getElementById('searchInput').addEventListener('input', function(e) {
+    const query = e.target.value;
+    if (query.length > 2) {
+        fetch(`/movie-search/?q=${encodeURIComponent(query)}`)
+            .then(response => response.json())
+            .then(data => {
+                // Handle live search results if needed
+                console.log('Search results:', data.results);
+            });
+    }
+});
+</script>
+{% endblock %}

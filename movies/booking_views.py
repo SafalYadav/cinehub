@@ -7,6 +7,7 @@ from .models import (
     ReservationSeat,
     Seat,
     Show,
+    BookingSeat,
 )
 
 from .services import (
@@ -31,13 +32,27 @@ def seat_selection(request, show_id):
         "number"
     )
 
-    booked = ReservationSeat.objects.filter(
+    # Check seats from both Reservation (BOOKED status) and Booking (confirmed bookings)
+    # This ensures permanently booked seats are never available
+    booked_reservation_seats = ReservationSeat.objects.filter(
         reservation__show=show,
         reservation__status="BOOKED"
     ).values_list(
         "seat_id",
         flat=True
     )
+    
+    # Also check BookingSeat for confirmed bookings
+    booked_booking_seats = BookingSeat.objects.filter(
+        booking__show=show,
+        booking__status="CONFIRMED"
+    ).values_list(
+        "seat_id",
+        flat=True
+    )
+    
+    # Combine both sets of booked seats
+    booked = set(list(booked_reservation_seats)) | set(list(booked_booking_seats))
 
     reserved = ReservationSeat.objects.filter(
         reservation__show=show,

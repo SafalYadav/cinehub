@@ -3,6 +3,7 @@ from datetime import timedelta
 
 from django.conf import settings
 from django.db import models
+from django.db.models import Q
 from django.utils import timezone
 from django.utils.text import slugify
 
@@ -522,10 +523,10 @@ class Booking(models.Model):
         blank=True
     )
 
-    payment = models.ForeignKey(
+    payment = models.OneToOneField(
         Payment,
         on_delete=models.CASCADE,
-        related_name="bookings",
+        related_name="booking",
         null=True,
         blank=True
     )

@@ -1,0 +1,27 @@
+PAYMENT FAILED - CineHub
+
+Dear {{ payment.user.username }},
+
+We're sorry, but your payment could not be processed.
+
+PAYMENT DETAILS
+==============
+Order ID: {{ payment.gateway_order_id }}
+Movie: {{ payment.reservation.show.movie.title }}
+Amount: ₹{{ payment.amount }}
+Status: {{ payment.status }}
+
+This could be due to:
+- Insufficient funds
+- Card declined by bank
+- Network issues
+- Invalid payment details
+
+Your seats have been released. You can try booking again from the website.
+
+If you continue to experience issues, please contact our support team.
+
+Thank you for choosing CineHub!
+
+---
+This is an automated email. Please do not reply.
