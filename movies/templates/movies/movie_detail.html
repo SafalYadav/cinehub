@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>{{ movie.title }} - CineHub</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+
+<body class="bg-dark text-white">
+
+<div class="container py-5">
+
+    <a href="{% url 'movie_list' %}" class="btn btn-outline-light mb-4">
+        ← Back to Movies
+    </a>
+
+    <div class="row">
+
+        <div class="col-md-4">
+
+            {% if movie.posters.first %}
+                <img
+                    src="{{ movie.posters.first.image.url }}"
+                    class="img-fluid rounded shadow"
+                    alt="{{ movie.title }}">
+            {% else %}
+
+                <div class="bg-secondary rounded p-5 text-center">
+
+                    No Poster
+
+                </div>
+
+            {% endif %}
+
+        </div>
+
+        <div class="col-md-8">
+
+            <h1 class="display-4">
+
+                {{ movie.title }}
+
+            </h1>
+
+            <div class="mb-3">
+
+                {% for genre in movie.genres.all %}
+
+                    <span class="badge bg-danger">
+
+                        {{ genre.name }}
+
+                    </span>
+
+                {% endfor %}
+
+                <span class="badge bg-info text-dark">
+
+                    {{ movie.language.name }}
+
+                </span>
+
+                <span class="badge bg-warning text-dark">
+
+                    {{ movie.duration }} mins
+
+                </span>
+
+                <span class="badge bg-success">
+
+                    ⭐ {{ movie.average_rating }}
+
+                </span>
+
+            </div>
+
+            <p>
+
+                {{ movie.description }}
+
+            </p>
+
+            <div class="my-4">
+
+                {% if show %}
+
+<a
+href="{% url 'seat_selection' show.id %}"
+class="btn btn-success btn-lg">
+
+🎟 Book Tickets
+
+</a>
+
+{% else %}
+
+<button
+class="btn btn-secondary btn-lg"
+disabled>
+
+No Shows Available
+
+</button>
+
+{% endif %}
+
+            </div>
+
+            {% if movie.trailer_url %}
+
+            <hr>
+
+            <h3>
+
+                Trailer
+
+            </h3>
+
+            <div class="ratio ratio-16x9">
+
+                <iframe
+                    src="{{ movie.trailer_url }}"
+                    allowfullscreen>
+
+                </iframe>
+
+            </div>
+
+            {% endif %}
+
+        </div>
+
+    </div>
+
+    {% if recommended_movies %}
+
+    <hr class="my-5">
+
+    <h2>
+
+        Recommended Movies
+
+    </h2>
+
+    <div class="row">
+
+        {% for rec in recommended_movies %}
+
+        <div class="col-md-3 mt-3">
+
+            <div class="card bg-secondary text-white h-100">
+
+                <div class="card-body">
+
+                    <h5>
+
+                        {{ rec.title }}
+
+                    </h5>
+
+                    <a
+                        href="{% url 'movie_detail' rec.id %}"
+                        class="btn btn-outline-light">
+
+                        View
+
+                    </a>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        {% endfor %}
+
+    </div>
+
+    {% endif %}
+
+</div>
+
+</body>
+</html>

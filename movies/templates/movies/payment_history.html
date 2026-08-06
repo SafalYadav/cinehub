@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+
+{% block title %}Payment History{% endblock %}
+
+{% block content %}
+<div class="container">
+    <h1>Payment History</h1>
+    
+    {% if payments %}
+    <table class="table">
+        <thead>
+            <tr>
+                <th>Order ID</th>
+                <th>Payment ID</th>
+                <th>Movie</th>
+                <th>Amount</th>
+                <th>Status</th>
+                <th>Date</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for payment in payments %}
+            <tr>
+                <td>{{ payment.gateway_order_id }}</td>
+                <td>{{ payment.gateway_payment_id|default:"-" }}</td>
+                <td>{{ payment.reservation.show.movie.title }}</td>
+                <td>₹{{ payment.amount }}</td>
+                <td>
+                    <span class="badge badge-{{ payment.status|lower }}">
+                        {{ payment.status }}
+                    </span>
+                </td>
+                <td>{{ payment.created_at|date:"M d, Y H:i" }}</td>
+                <td>
+                    {% if payment.gateway_payment_id %}
+                    <a href="{% url 'payment_details' payment.gateway_payment_id %}" class="btn btn-sm btn-primary">View Details</a>
+                    {% endif %}
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <div class="alert alert-info">
+        You have no payment history yet.
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

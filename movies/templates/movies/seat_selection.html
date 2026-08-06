@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Seat Selection</title>
+
+<style>
+
+*{
+margin:0;
+padding:0;
+box-sizing:border-box;
+}
+
+body{
+background:#0f172a;
+font-family:Arial,Helvetica,sans-serif;
+color:white;
+}
+
+.container{
+max-width:1100px;
+margin:40px auto;
+padding:20px;
+}
+
+h1{
+text-align:center;
+margin-bottom:10px;
+}
+
+.subtitle{
+text-align:center;
+color:#cbd5e1;
+margin-bottom:40px;
+}
+
+.screen{
+width:700px;
+height:25px;
+background:white;
+margin:0 auto 60px;
+border-radius:100%;
+box-shadow:0 0 35px rgba(255,255,255,.7);
+display:flex;
+justify-content:center;
+align-items:center;
+color:#111;
+font-weight:bold;
+letter-spacing:2px;
+}
+
+.grid{
+display:grid;
+grid-template-columns:repeat(8,70px);
+gap:18px;
+justify-content:center;
+margin-bottom:40px;
+}
+
+input{
+display:none;
+}
+
+.seat{
+height:55px;
+width:55px;
+display:flex;
+justify-content:center;
+align-items:center;
+border-radius:10px;
+font-weight:bold;
+cursor:pointer;
+transition:.25s;
+user-select:none;
+}
+
+.available{
+background:#16a34a;
+}
+
+.available:hover{
+transform:scale(1.08);
+background:#22c55e;
+}
+
+.reserved{
+background:#f59e0b;
+cursor:not-allowed;
+}
+
+.booked{
+background:#ef4444;
+cursor:not-allowed;
+}
+
+input:checked + label{
+background:#2563eb;
+transform:scale(1.08);
+}
+
+.legend{
+display:flex;
+justify-content:center;
+gap:35px;
+margin-bottom:35px;
+}
+
+.legend div{
+display:flex;
+align-items:center;
+gap:8px;
+}
+
+.box{
+width:20px;
+height:20px;
+border-radius:5px;
+}
+
+.green{
+background:#16a34a;
+}
+
+.orange{
+background:#f59e0b;
+}
+
+.red{
+background:#ef4444;
+}
+
+.blue{
+background:#2563eb;
+}
+
+button{
+display:block;
+margin:auto;
+padding:15px 40px;
+background:#2563eb;
+border:none;
+color:white;
+font-size:18px;
+border-radius:10px;
+cursor:pointer;
+transition:.25s;
+}
+
+button:hover{
+background:#1d4ed8;
+}
+
+</style>
+
+</head>
+
+<body>
+
+<div class="container">
+
+<h1>{{ show.movie.title }}</h1>
+
+<p class="subtitle">
+Select your preferred seats
+</p>
+
+<div class="screen">
+SCREEN
+</div>
+
+<div class="legend">
+
+<div>
+<div class="box green"></div>
+Available
+</div>
+
+<div>
+<div class="box blue"></div>
+Selected
+</div>
+
+<div>
+<div class="box orange"></div>
+Reserved
+</div>
+
+<div>
+<div class="box red"></div>
+Booked
+</div>
+
+</div>
+
+<form method="POST" action="{% url 'reserve' show.id %}">
+
+{% csrf_token %}
+
+<div class="grid">
+
+{% for seat in seats %}
+
+{% if seat.id in booked %}
+
+<label class="seat booked">
+{{ seat }}
+</label>
+
+{% elif seat.id in reserved %}
+
+<label class="seat reserved">
+{{ seat }}
+</label>
+
+{% else %}
+
+<input
+type="checkbox"
+id="seat{{ seat.id }}"
+name="seats"
+value="{{ seat.id }}">
+
+<label
+for="seat{{ seat.id }}"
+class="seat available">
+
+{{ seat }}
+
+</label>
+
+{% endif %}
+
+{% endfor %}
+
+</div>
+
+<button type="submit">
+🎟 Reserve Selected Seats
+</button>
+
+</form>
+
+</div>
+
+</body>
+</html>

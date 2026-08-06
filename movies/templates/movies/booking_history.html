@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+
+{% block title %}My Bookings{% endblock %}
+
+{% block content %}
+<div class="container">
+    <h1>My Bookings</h1>
+    
+    {% if bookings %}
+    <table class="table">
+        <thead>
+            <tr>
+                <th>Booking ID</th>
+                <th>Movie</th>
+                <th>Theatre</th>
+                <th>Show Time</th>
+                <th>Seats</th>
+                <th>Amount</th>
+                <th>Status</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for booking in bookings %}
+            <tr>
+                <td>{{ booking.booking_id }}</td>
+                <td>{{ booking.movie.title }}</td>
+                <td>{{ booking.theatre.name }}</td>
+                <td>{{ booking.show.show_datetime|date:"M d, Y H:i" }}</td>
+                <td>{{ booking.seat_count }}</td>
+                <td>₹{{ booking.total_amount }}</td>
+                <td>
+                    <span class="badge badge-{{ booking.status|lower }}">
+                        {{ booking.status }}
+                    </span>
+                </td>
+                <td>
+                    <a href="{% url 'booking_details' booking.booking_id %}" class="btn btn-sm btn-primary">View Details</a>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <div class="alert alert-info">
+        You have no bookings yet. <a href="{% url 'movie_list' %}">Browse movies</a> to make a booking.
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

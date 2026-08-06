@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+
+{% block title %}Booking Details - {{ booking.booking_id }}{% endblock %}
+
+{% block content %}
+<div class="container">
+    <h1>Booking Details</h1>
+    
+    <div class="card">
+        <div class="card-header">
+            <h2>{{ booking.booking_id }}</h2>
+        </div>
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-6">
+                    <p><strong>Movie:</strong> {{ booking.movie.title }}</p>
+                    <p><strong>Theatre:</strong> {{ booking.theatre.name }}</p>
+                    <p><strong>Screen:</strong> {{ booking.screen.name }}</p>
+                    <p><strong>Show Time:</strong> {{ booking.show.show_datetime|date:"M d, Y H:i" }}</p>
+                </div>
+                <div class="col-md-6">
+                    <p><strong>Status:</strong> {{ booking.status }}</p>
+                    <p><strong>Total Amount:</strong> ₹{{ booking.total_amount }}</p>
+                    <p><strong>Seats Booked:</strong> {{ booking.seat_count }}</p>
+                    <p><strong>Booking Date:</strong> {{ booking.created_at|date:"M d, Y H:i" }}</p>
+                </div>
+            </div>
+            
+            <h3>Seats</h3>
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>Row</th>
+                        <th>Number</th>
+                        <th>Price</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for booking_seat in booking.booking_seats.all %}
+                    <tr>
+                        <td>{{ booking_seat.seat.row }}</td>
+                        <td>{{ booking_seat.seat.number }}</td>
+                        <td>₹{{ booking_seat.price }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+            
+            <a href="{% url 'booking_history' %}" class="btn btn-secondary">Back to Bookings</a>
+        </div>
+    </div>
+</div>
+{% endblock %}

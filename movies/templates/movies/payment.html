@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Payment</title>
+
+<style>
+
+body{
+    background:#111827;
+    color:white;
+    font-family:Arial,Helvetica,sans-serif;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    height:100vh;
+    margin:0;
+}
+
+.card{
+    width:500px;
+    background:#1f2937;
+    padding:40px;
+    border-radius:16px;
+    text-align:center;
+    box-shadow:0 10px 30px rgba(0,0,0,.4);
+}
+
+h1{
+    margin-bottom:20px;
+}
+
+#timer{
+    font-size:48px;
+    font-weight:bold;
+    color:#22c55e;
+    margin:25px 0;
+}
+
+.warning{
+    color:#fbbf24;
+    margin:20px 0;
+}
+
+.info{
+    color:#60a5fa;
+    margin:10px 0;
+}
+
+.btn{
+    display:inline-block;
+    padding:14px 30px;
+    border-radius:10px;
+    background:#2563eb;
+    color:white;
+    text-decoration:none;
+    margin-top:20px;
+    cursor:pointer;
+    border:none;
+    font-size:16px;
+}
+
+.btn:hover{
+    background:#1d4ed8;
+}
+
+.btn:disabled{
+    background:#6b7280;
+    cursor:not-allowed;
+}
+
+.btn-secondary{
+    background:#4b5563;
+}
+
+.btn-secondary:hover{
+    background:#374151;
+}
+
+.payment-buttons{
+    display:flex;
+    gap:10px;
+    justify-content:center;
+    margin-top:20px;
+}
+
+#loading{
+    display:none;
+    margin-top:20px;
+}
+
+</style>
+
+</head>
+<body>
+
+<div class="card">
+
+<h1>💳 Payment Gateway</h1>
+
+<p class="warning">
+Your seats are temporarily reserved for 2 minutes.
+</p>
+
+<div id="timer">02:00</div>
+
+<p>
+<strong>Movie:</strong> {{ reservation.show.movie.title }}
+</p>
+
+<p>
+Seat Numbers:
+{% for seat in reservation.reserved_seats.all %}
+<strong>{{ seat.seat }}</strong>{% if not forloop.last %}, {% endif %}
+{% endfor %}
+</p>
+
+<p class="info">
+Total Amount: ₹{{ reservation.show.price|floatformat:2 }}
+</p>
+
+<div id="loading">Processing payment...</div>
+
+<div class="payment-buttons">
+    <button class="btn" id="payBtn" onclick="processPayment()">
+        Pay Now
+    </button>
+    <button class="btn btn-secondary" onclick="cancelPayment()">
+        Cancel
+    </button>
+</div>
+
+<p style="margin-top:20px; font-size:12px; color:#9ca3af;">
+    (This is a mock payment gateway for testing)
+</p>
+
+</div>
+
+<script>
+
+let seconds = 120;
+let paymentId = null;
+let orderId = null;
+
+const timer = document.getElementById("timer");
+const payBtn = document.getElementById("payBtn");
+const loading = document.getElementById("loading");
+
+const interval = setInterval(function(){
+
+    let m = Math.floor(seconds/60);
+    let s = seconds%60;
+
+    timer.innerHTML =
+        String(m).padStart(2,"0")
+        + ":"
+        + String(s).padStart(2,"0");
+
+    seconds--;
+
+    if(seconds < 0){
+
+        clearInterval(interval);
+        window.location.href = "{% url 'seat_selection' reservation.show.id %}";
+
+    }
+
+},1000);
+
+async function createPaymentOrder() {
+    try {
+        const response = await fetch('/api/payment/create-order/', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRFToken': getCookie('csrftoken')
+            },
+            body: JSON.stringify({
+                reservation_id: {{ reservation.id }}
+            })
+        });
+
+        const data = await response.json();
+        
+        if (data.success) {
+            orderId = data.order_id;
+            paymentId = data.payment_id;
+            return true;
+        } else {
+            alert('Error creating payment order: ' + data.error);
+            return false;
+        }
+    } catch (error) {
+        console.error('Error:', error);
+        alert('Error creating payment order');
+        return false;
+    }
+}
+
+async function processPayment() {
+    payBtn.disabled = true;
+    loading.style.display = 'block';
+
+    // Create payment order first
+    const orderCreated = await createPaymentOrder();
+    
+    if (!orderCreated) {
+        payBtn.disabled = false;
+        loading.style.display = 'none';
+        return;
+    }
+
+    // Simulate payment processing
+    setTimeout(async () => {
+        try {
+            // Call the simulation endpoint to trigger webhook
+            const response = await fetch('/api/simulate/payment-success/', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': getCookie('csrftoken')
+                },
+                body: JSON.stringify({
+                    payment_id: paymentId
+                })
+            });
+
+            const data = await response.json();
+            
+            if (data.success) {
+                // Payment successful, redirect to success page
+                window.location.href = "{% url 'payment_success' reservation.id %}";
+            } else {
+                alert('Payment failed: ' + data.error);
+                payBtn.disabled = false;
+                loading.style.display = 'none';
+            }
+        } catch (error) {
+            console.error('Error:', error);
+            alert('Error processing payment');
+            payBtn.disabled = false;
+            loading.style.display = 'none';
+        }
+    }, 2000);
+}
+
+function cancelPayment() {
+    if (confirm('Are you sure you want to cancel this payment?')) {
+        window.location.href = "{% url 'seat_selection' reservation.show.id %}";
+    }
+}
+
+function getCookie(name) {
+    let cookieValue = null;
+    if (document.cookie && document.cookie !== '') {
+        const cookies = document.cookie.split(';');
+        for (let i = 0; i < cookies.length; i++) {
+            const cookie = cookies[i].trim();
+            if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                break;
+            }
+        }
+    }
+    return cookieValue;
+}
+
+</script>
+
+</body>
+</html>
