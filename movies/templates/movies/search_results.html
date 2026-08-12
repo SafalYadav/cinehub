@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Search Results - Cinehub</title>
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-brand">
+            <a href="{% url 'movie_list' %}">🎬 Cinehub</a>
+        </div>
+        <div class="nav-links">
+            <a href="{% url 'movie_list' %}">Movies</a>
+            <a href="{% url 'booking' %}">Book Tickets</a>
+            <a href="{% url 'reservation' %}">My Reservations</a>
+            <a href="{% url 'profile' %}">Profile</a>
+            <a href="{% url 'logout' %}">Logout</a>
+        </div>
+    </nav>
+    
+    <div class="container">
+        <div class="page-header">
+            <h1>🔍 Search Results</h1>
+            <p>Results for "{{ query }}"</p>
+        </div>
+        
+        {% if movies %}
+            <div class="movie-grid">
+                {% for movie in movies %}
+                    <div class="movie-card">
+                        <img src="{{ movie.poster_url }}" alt="{{ movie.title }}" class="movie-poster">
+                        <div class="movie-info">
+                            <h3>{{ movie.title }}</h3>
+                            <p class="movie-genre">{{ movie.genre.name }}</p>
+                            <p class="movie-rating">{{ movie.rating }}</p>
+                            <p class="movie-release">{{ movie.release_date }}</p>
+                            <a href="{% url 'movie_detail' movie.id %}" class="btn btn-secondary">View Details</a>
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="no-results">
+                <h2>No Results Found</h2>
+                <p>Sorry, we couldn't find any movies matching your search.</p>
+                <a href="{% url 'movie_list' %}" class="btn btn-primary">Browse All Movies</a>
+            </div>
+        {% endif %}
+    </div>
+</body>
+</html>

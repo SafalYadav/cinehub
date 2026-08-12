@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - Cinehub</title>
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-brand">
+            <a href="{% url 'movie_list' %}">🎬 Cinehub</a>
+        </div>
+        <div class="nav-links">
+            <a href="{% url 'movie_list' %}">Movies</a>
+            <a href="{% url 'booking' %}">Book Tickets</a>
+            <a href="{% url 'reservation' %}">My Reservations</a>
+            <a href="{% url 'profile' %}">Profile</a>
+            <a href="{% url 'logout' %}">Logout</a>
+        </div>
+    </nav>
+    
+    <div class="container">
+        <div class="welcome-banner">
+            <h1>Welcome back, {{ user.username }}! 👋</h1>
+            <p>Here's what's happening with your account</p>
+        </div>
+        
+        <div class="dashboard-grid">
+            <div class="dashboard-section">
+                <h2>My Bookings</h2>
+                {% if bookings %}
+                    <div class="booking-list">
+                        {% for booking in bookings %}
+                            <div class="booking-card">
+                                <h3>{{ booking.show.movie.title }}</h3>
+                                <p>{{ booking.show.date }} at {{ booking.show.show_time }}</p>
+                                <p class="booking-status status-{{ booking.status }}">{{ booking.status|upper }}</p>
+                                <p class="booking-total">Total: ${{ booking.total_amount }}</p>
+                            </div>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <p class="no-items">No bookings yet. Start exploring movies!</p>
+                {% endif %}
+            </div>
+            
+            <div class="dashboard-section">
+                <h2>My Reservations</h2>
+                {% if reservations %}
+                    <div class="reservation-list">
+                        {% for reservation in reservations %}
+                            <div class="reservation-card">
+                                <h3>{{ reservation.show.movie.title }}</h3>
+                                <p>{{ reservation.show.date }} at {{ reservation.show.show_time }}</p>
+                                <p class="reservation-status status-{{ reservation.status }}">{{ reservation.status|upper }}</p>
+                                <p class="reservation-expires">Expires: {{ reservation.expires_at }}</p>
+                            </div>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <p class="no-items">No active reservations</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</body>
+</html>
