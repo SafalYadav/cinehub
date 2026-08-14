@@ -26,3 +26,7 @@ dump.rdb
 
 # macOS
 .DS_Store
+.vercel
+
+# Django collected static files
+staticfiles/
