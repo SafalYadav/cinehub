@@ -1,0 +1,86 @@
+{% extends "movies/base.html" %}
+
+{% block title %}Page Not Found - CineHub{% endblock %}
+
+{% block content %}
+<div class="error-page-wrapper">
+    <div class="error-card-container">
+        <div class="error-code-badge">404 ERROR</div>
+        <h1 class="error-heading">Scene Missing</h1>
+        <p class="error-description">The page or movie showtime you are looking for has moved, ended its run, or does not exist.</p>
+        <div class="error-actions-row">
+            <a href="{% url 'movie_list' %}" class="btn btn-primary btn-lg">
+                <span>Go to Home</span>
+            </a>
+            <a href="{% url 'movie_discovery' %}" class="btn btn-secondary btn-lg">
+                Browse Movies
+            </a>
+        </div>
+    </div>
+</div>
+
+<style>
+    .error-page-wrapper {
+        width: 100%;
+        background-color: var(--bg-canvas);
+        min-height: 80vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 4rem 1.5rem;
+    }
+
+    .error-card-container {
+        max-width: 580px;
+        width: 100%;
+        text-align: center;
+        background: #ffffff;
+        border: 1px solid var(--border-subtle);
+        border-radius: var(--radius-xl);
+        padding: 4rem 2.5rem;
+        box-shadow: var(--shadow-lg);
+        animation: fadeInUp 0.5s ease;
+    }
+
+    .error-code-badge {
+        font-family: var(--font-display);
+        font-size: 4.5rem;
+        font-weight: 900;
+        letter-spacing: -0.05em;
+        color: var(--accent-gold);
+        line-height: 1;
+        margin-bottom: 1rem;
+    }
+
+    .error-heading {
+        font-size: 2.25rem;
+        font-weight: 800;
+        color: var(--text-primary);
+        letter-spacing: -0.02em;
+        margin-bottom: 0.75rem;
+    }
+
+    .error-description {
+        font-size: 1.05rem;
+        color: var(--text-secondary);
+        margin-bottom: 2.5rem;
+        line-height: 1.6;
+    }
+
+    .error-actions-row {
+        display: flex;
+        gap: 1rem;
+        justify-content: center;
+    }
+
+    .error-actions-row .btn {
+        flex: 1;
+    }
+
+    @media (max-width: 500px) {
+        .error-actions-row {
+            flex-direction: column;
+        }
+    }
+</style>
+{% endblock %}

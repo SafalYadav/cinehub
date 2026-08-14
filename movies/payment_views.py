@@ -1,5 +1,6 @@
 import json
 import os
+from decimal import Decimal
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.db import transaction
@@ -8,8 +9,7 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.csrf import csrf_exempt
 from django.views.decorators.http import require_POST
 from django.conf import settings
-
-from .models import Payment, Booking
+from .models import Payment, Booking, Reservation
 from .payment_service import PaymentService, BookingService
 from .payment_gateway import mock_gateway
 from .ticket_service import TicketService
@@ -269,14 +269,15 @@ def download_ticket(request, booking_id):
     try:
         booking = BookingService.get_booking_details(booking_id)
         
-        # Check if user owns this booking
-        if booking.user != request.user:
+        # Check if user owns this booking or is staff
+        if booking.user != request.user and not request.user.is_staff:
             messages.error(request, "You don't have permission to download this ticket.")
             return redirect('booking_history')
         
-        # Generate ticket if it doesn't exist
-        ticket_url = TicketService.generate_and_save_ticket(booking)
-        ticket_path = ticket_url.replace(settings.MEDIA_URL, settings.MEDIA_ROOT)
+        # Ensure ticket exists
+        ticket_path = TicketService.get_ticket_path(booking)
+        if not os.path.exists(ticket_path):
+            TicketService.generate_ticket_pdf(booking)
         
         if os.path.exists(ticket_path):
             return FileResponse(
@@ -292,6 +293,9 @@ def download_ticket(request, booking_id):
     except Booking.DoesNotExist:
         messages.error(request, "Booking not found.")
         return redirect('booking_history')
+    except Exception as e:
+        messages.error(request, f"Error downloading ticket: {str(e)}")
+        return redirect('booking_details', booking_id=booking_id)
 
 
 # ============================================================================

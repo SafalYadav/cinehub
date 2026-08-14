@@ -1,104 +1,94 @@
-{% extends "base.html" %}
+{% extends "movies/base.html" %}
 
-{% block title %}Payment Details - {{ payment.gateway_order_id }}{% endblock %}
+{% block title %}Payment Details - {{ payment.gateway_order_id }} | CineHub{% endblock %}
 
 {% block content %}
-<div class="container">
-    <h1>💳 Payment Details</h1>
-    
-    <div class="payment-details-container">
-        <div class="payment-summary">
-            <div class="summary-card">
-                <h2>{{ payment.gateway_order_id }}</h2>
-                <div class="status-indicator status-{{ payment.status|lower }}">
-                    {% if payment.status == 'SUCCESS' %}✓{% elif payment.status == 'FAILED' %}✗{% elif payment.status == 'PENDING' %}⏳{% elif payment.status == 'REFUNDED' %}↩{% else %}○{% endif %}
-                </div>
-                <div class="payment-status">{{ payment.status }}</div>
-            </div>
-            
-            <div class="payment-actions">
-                <a href="{% url 'payment_history' %}" class="btn btn-secondary">← Back to Payments</a>
-            </div>
+<div class="payment-detail-wrapper">
+    <div class="detail-container">
+        <!-- Top Back Nav -->
+        <div class="top-nav-bar">
+            <a href="{% url 'payment_history' %}" class="back-link">
+                <span>← Back to Payments</span>
+            </a>
+            <span class="badge badge-{{ payment.status|lower }} status-large-badge">
+                {{ payment.status }}
+            </span>
         </div>
-        
-        <div class="detailed-info">
-            <div class="info-section">
-                <h3>📋 Payment Information</h3>
-                <div class="info-grid">
-                    <div class="info-item">
-                        <span class="label">Order ID</span>
-                        <span class="value code">{{ payment.gateway_order_id }}</span>
-                    </div>
-                    <div class="info-item">
-                        <span class="label">Payment ID</span>
-                        <span class="value code">{{ payment.gateway_payment_id|default:"-" }}</span>
-                    </div>
-                    <div class="info-item">
-                        <span class="label">Transaction ID</span>
-                        <span class="value code">{{ payment.transaction_id|default:"-" }}</span>
-                    </div>
-                    <div class="info-item">
-                        <span class="label">Amount</span>
-                        <span class="value amount">₹{{ payment.amount }}</span>
-                    </div>
-                    <div class="item">
-                        <span class="label">Currency</span>
-                        <span class="value">{{ payment.currency }}</span>
-                    </div>
-                    <div class="info-item">
-                        <span class="label">Status</span>
-                        <span class="value badge badge-{{ payment.status|lower }}">{{ payment.status }}</span>
-                    </div>
-                    <div class="info-item">
-                        <span class="label">Created At</span>
-                        <span class="value">{{ payment.created_at|date:"F d, Y H:i" }}</span>
-                    </div>
-                    {% if payment.webhook_received %}
-                    <div class="info-item">
-                        <span class="label">Webhook</span>
-                        <span class="value">✓ Received at {{ payment.webhook_received_at|date:"H:i" }}</span>
-                    </div>
-                    {% endif %}
+
+        <!-- Master Payment Summary Card -->
+        <div class="payment-summary-card">
+            <div class="card-hero-row">
+                <div>
+                    <span class="card-pretitle">TRANSACTION RECEIPT</span>
+                    <h1 class="card-title">Order #{{ payment.gateway_order_id }}</h1>
+                </div>
+                <div class="total-paid-display">
+                    <span class="paid-lbl">Amount Paid</span>
+                    <span class="paid-val">₹{{ payment.amount }}</span>
                 </div>
             </div>
-            
-            <div class="info-section">
-                <h3>🎬 Movie Information</h3>
-                <div class="info-grid">
-                    <div class="info-item">
-                        <span class="label">Movie</span>
-                        <span class="value">{{ payment.reservation.show.movie.title }}</span>
+
+            <!-- Details Section 1: Transaction Metadata -->
+            <div class="details-section">
+                <h3 class="section-title">Gateway & Settlement Details</h3>
+                <div class="details-grid">
+                    <div class="detail-item">
+                        <span class="d-lbl">Order ID</span>
+                        <span class="d-val code-val">{{ payment.gateway_order_id }}</span>
                     </div>
-                    <div class="info-item">
-                        <span class="label">Theatre</span>
-                        <span class="value">{{ payment.reservation.show.screen.theater.name }}</span>
+                    <div class="detail-item">
+                        <span class="d-lbl">Payment Gateway ID</span>
+                        <span class="d-val code-val">{{ payment.gateway_payment_id|default:"Pending" }}</span>
                     </div>
-                    <div class="info-item">
-                        <span class="label">Screen</span>
-                        <span class="value">{{ payment.reservation.show.screen.name }}</span>
+                    <div class="detail-item">
+                        <span class="d-lbl">Transaction ID</span>
+                        <span class="d-val code-val">{{ payment.transaction_id|default:"Pending" }}</span>
                     </div>
-                    <div class="info-item">
-                        <span class="label">Show Time</span>
-                        <span class="value">{{ payment.reservation.show.show_datetime|date:"F d, Y H:i" }}</span>
+                    <div class="detail-item">
+                        <span class="d-lbl">Currency</span>
+                        <span class="d-val">{{ payment.currency }}</span>
+                    </div>
+                    <div class="detail-item">
+                        <span class="d-lbl">Transaction Timestamp</span>
+                        <span class="d-val">{{ payment.created_at|date:"M d, Y • g:i A" }}</span>
+                    </div>
+                    <div class="detail-item">
+                        <span class="d-lbl">Webhook Status</span>
+                        <span class="d-val">
+                            {% if payment.webhook_received %}
+                                <span class="webhook-verified">✓ Verified at {{ payment.webhook_received_at|date:"g:i A" }}</span>
+                            {% else %}
+                                <span class="webhook-pending">⏳ Direct Confirmation</span>
+                            {% endif %}
+                        </span>
                     </div>
                 </div>
             </div>
-            
-            <div class="info-section">
-                <h3>📜 Transaction History</h3>
-                <div class="transactions-list">
-                    {% for transaction in payment.transactions.all %}
-                    <div class="transaction-item">
-                        <div class="transaction-type">{{ transaction.get_transaction_type_display }}</div>
-                        <div class="transaction-details">
-                            <span class="transaction-status">{{ transaction.status }}</span>
-                            <span class="transaction-amount">
-                                {% if transaction.amount %}₹{{ transaction.amount }}{% endif %}
-                            </span>
-                            <span class="transaction-time">{{ transaction.created_at|date:"M d, Y H:i" }}</span>
+
+            <!-- Details Section 2: Associated Booking & Cinema -->
+            <div class="details-section">
+                <h3 class="section-title">Associated Movie & Seat Information</h3>
+                <div class="details-grid">
+                    <div class="detail-item">
+                        <span class="d-lbl">Movie</span>
+                        <span class="d-val bold-val">{{ payment.reservation.show.movie.title }}</span>
+                    </div>
+                    <div class="detail-item">
+                        <span class="d-lbl">Theatre & Screen</span>
+                        <span class="d-val">{{ payment.reservation.show.screen.theater.name }} • {{ payment.reservation.show.screen.name }}</span>
+                    </div>
+                    <div class="detail-item">
+                        <span class="d-lbl">Showtime</span>
+                        <span class="d-val">{{ payment.reservation.show.show_datetime|date:"M d, Y • g:i A" }}</span>
+                    </div>
+                    <div class="detail-item">
+                        <span class="d-lbl">Reserved Seats</span>
+                        <div class="seat-badges-row">
+                            {% for seat in payment.reservation.reserved_seats.all %}
+                                <span class="seat-badge">{{ seat.seat.row }}{{ seat.seat.number }}</span>
+                            {% endfor %}
                         </div>
                     </div>
-                    {% endfor %}
                 </div>
             </div>
         </div>
@@ -106,189 +96,180 @@
 </div>
 
 <style>
-.payment-details-container {
-    display: grid;
-    grid-template-columns: 1fr 2fr;
-    gap: 30px;
-}
+    .payment-detail-wrapper {
+        width: 100%;
+        background-color: var(--bg-canvas);
+        min-height: 85vh;
+    }
 
-.payment-summary {
-    background: rgba(255, 255, 255, 0.05);
-    border-radius: 12px;
-    padding: 25px;
-    border: 1px solid rgba(255, 255, 255, 0.1);
-}
+    .detail-container {
+        max-width: 900px;
+        margin: 0 auto;
+        padding: 3rem 1.5rem 6rem;
+    }
 
-.summary-card h2 {
-    margin: 0 0 20px 0;
-    font-size: 20px;
-    color: #ffffff;
-    word-break: break-all;
-}
+    /* Top Nav */
+    .top-nav-bar {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 2rem;
+    }
 
-.status-indicator {
-    width: 60px;
-    height: 60px;
-    border-radius: 50%;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 28px;
-    font-weight: bold;
-    margin-bottom: 15px;
-}
+    .back-link {
+        font-weight: 700;
+        color: var(--text-secondary);
+        transition: color var(--transition-fast);
+    }
 
-.status-success {
-    background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
-}
+    .back-link:hover {
+        color: var(--accent-blue);
+    }
 
-.status-failed {
-    background: linear-gradient(135deg, #dc3545 0%, #c82333 100%);
-}
+    .status-large-badge {
+        font-size: 0.9rem;
+        padding: 0.45rem 1rem;
+    }
 
-.status-pending {
-    background: linear-gradient(135deg, #ffc107 0%, #ff9800 100%);
-}
+    /* Summary Card */
+    .payment-summary-card {
+        background: #ffffff;
+        border: 1px solid var(--border-subtle);
+        border-radius: var(--radius-xl);
+        padding: 2.5rem;
+        box-shadow: var(--shadow-md);
+        display: flex;
+        flex-direction: column;
+        gap: 2.5rem;
+        animation: fadeInUp 0.4s ease;
+    }
 
-.status-cancelled {
-    background: linear-gradient(135deg, #6c757d 0%, #5a6268 100%);
-}
+    .card-hero-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        padding-bottom: 1.75rem;
+        border-bottom: 1px solid var(--border-subtle);
+        flex-wrap: wrap;
+        gap: 1.5rem;
+    }
 
-.status-refunded {
-    background: linear-gradient(135deg, #17a2b8 0%, #138496 100%);
-}
+    .card-pretitle {
+        font-size: 0.75rem;
+        font-weight: 800;
+        letter-spacing: 0.1em;
+        color: var(--accent-gold);
+        display: block;
+        margin-bottom: 0.25rem;
+    }
 
-.payment-status {
-    font-size: 18px;
-    font-weight: 600;
-    text-transform: uppercase;
-    margin-bottom: 20px;
-}
+    .card-title {
+        font-size: 1.85rem;
+        font-weight: 800;
+        color: var(--text-primary);
+    }
 
-.payment-actions {
-    display: flex;
-    gap: 10px;
-}
+    .total-paid-display {
+        text-align: right;
+    }
 
-.detailed-info {
-    display: flex;
-    flex-direction: column;
-    gap: 25px;
-}
+    .paid-lbl {
+        font-size: 0.75rem;
+        font-weight: 700;
+        color: var(--text-tertiary);
+        text-transform: uppercase;
+        display: block;
+    }
 
-.info-section {
-    background: rgba(255, 255, 255, 0.05);
-    border-radius: 12px;
-    padding: 25px;
-    border: 1px solid rgba(255, 255, 255, 0.1);
-}
+    .paid-val {
+        font-size: 2rem;
+        font-weight: 800;
+        color: var(--accent-emerald);
+    }
 
-.info-section h3 {
-    margin: 0 0 20px 0;
-    font-size: 18px;
-    color: #ffffff;
-}
+    .details-section {
+        display: flex;
+        flex-direction: column;
+        gap: 1.25rem;
+    }
 
-.info-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-    gap: 20px;
-}
+    .section-title {
+        font-size: 1.1rem;
+        font-weight: 800;
+        color: var(--text-primary);
+        padding-bottom: 0.5rem;
+        border-bottom: 1px solid var(--border-subtle);
+    }
 
-.info-item {
-    display: flex;
-    flex-direction: column;
-}
+    .details-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+        gap: 1.5rem;
+    }
 
-.label {
-    font-size: 12px;
-    color: #b8b8b8;
-    margin-bottom: 5px;
-}
+    .detail-item {
+        display: flex;
+        flex-direction: column;
+        gap: 0.35rem;
+    }
 
-.value {
-    font-size: 16px;
-    color: #ffffff;
-    font-weight: 500;
-}
+    .d-lbl {
+        font-size: 0.75rem;
+        font-weight: 700;
+        color: var(--text-tertiary);
+        text-transform: uppercase;
+    }
 
-.code {
-    font-family: monospace;
-    font-size: 14px;
-}
+    .d-val {
+        font-size: 0.95rem;
+        font-weight: 600;
+        color: var(--text-primary);
+    }
 
-.amount {
-    font-size: 18px;
-    font-weight: bold;
-    color: #4ade80;
-}
+    .bold-val {
+        font-weight: 800;
+        font-size: 1.05rem;
+    }
 
-.badge {
-    padding: 8px 16px;
-    border-radius: 20px;
-    font-size: 14px;
-    font-weight: bold;
-}
+    .code-val {
+        font-family: monospace;
+        font-size: 0.85rem;
+        color: var(--accent-blue);
+    }
 
-.badge-success {
-    background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
-}
+    .webhook-verified {
+        color: var(--accent-emerald);
+        font-weight: 700;
+    }
 
-.badge-failed {
-    background: linear-gradient(135deg, #dc3545 0%, #c82333 100%);
-}
+    .webhook-pending {
+        color: var(--accent-amber);
+        font-weight: 700;
+    }
 
-.badge-pending {
-    background: linear-gradient(135deg, #ffc107 0%, #ff9800 100%);
-    color: #000;
-}
+    .seat-badges-row {
+        display: flex;
+        gap: 6px;
+        flex-wrap: wrap;
+    }
 
-.badge-cancelled {
-    background: linear-gradient(135deg, #6c757d 0%, #5a6268 100%);
-}
+    .seat-badge {
+        padding: 0.2rem 0.55rem;
+        background: var(--accent-blue-subtle);
+        border: 1px solid var(--accent-blue-border);
+        border-radius: 4px;
+        font-size: 0.85rem;
+        font-weight: 800;
+        color: var(--accent-blue);
+    }
 
-.badge-refunded {
-    background: linear-gradient(135deg, #17a2b8 0%, #138496 100%);
-}
-
-.transactions-list {
-    display: flex;
-    flex-direction: column;
-    gap: 15px;
-}
-
-.transaction-item {
-    background: rgba(255, 255, 255, 0.05);
-    border: 1px solid rgba(255, 255, 255, 0.1);
-    border-radius: 8px;
-    padding: 15px;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-}
-
-.transaction-type {
-    font-weight: 600;
-    color: #ffffff;
-}
-
-.transaction-details {
-    display: flex;
-    gap: 15px;
-    font-size: 14px;
-    color: #b8b8b8;
-}
-
-.transaction-status {
-    padding: 4px 12px;
-    border-radius: 12px;
-    font-size: 12px;
-    font-weight: 600;
-}
-
-.transaction-amount {
-    color: #4ade80;
-    font-weight: 600;
-}
+    @media (max-width: 600px) {
+        .payment-summary-card {
+            padding: 1.5rem;
+        }
+        .total-paid-display {
+            text-align: left;
+        }
+    }
 </style>
 {% endblock %}

@@ -1,0 +1,256 @@
+{% extends "movies/base.html" %}
+
+{% block title %}Similar to {{ movie.title }} - CineHub{% endblock %}
+
+{% block content %}
+<div class="similar-page-wrapper">
+    <div class="similar-container">
+        <!-- Page Header -->
+        <div class="page-header-bar">
+            <div>
+                <a href="{% url 'movie_detail' movie.id %}" class="back-link">
+                    <span>← Back to {{ movie.title }}</span>
+                </a>
+                <h1 class="header-title">Movies Similar to {{ movie.title }}</h1>
+                <p class="header-subtitle">Titles with matching genres, tone, and cinematic appeal</p>
+            </div>
+        </div>
+
+        {% if similar_movies %}
+        <div class="movies-catalog-grid">
+            {% for sim_movie in similar_movies %}
+            <article class="catalog-movie-card">
+                <div class="card-poster-wrap">
+                    {% if sim_movie.posters.exists %}
+                        <img src="{{ sim_movie.posters.first.image.url }}" alt="{{ sim_movie.title }}" class="catalog-poster-img" loading="lazy">
+                    {% else %}
+                        <div class="catalog-poster-empty">
+                            <span>🎬</span>
+                        </div>
+                    {% endif %}
+                    <div class="catalog-poster-badges">
+                        <span class="badge badge-rating">⭐ {{ sim_movie.average_rating }}</span>
+                        {% if sim_movie.is_trending %}
+                            <span class="badge badge-trending">Trending</span>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <div class="card-info-wrap">
+                    <h3 class="catalog-movie-title" title="{{ sim_movie.title }}">{{ sim_movie.title }}</h3>
+                    <div class="catalog-movie-meta">
+                        <span>⏱ {{ sim_movie.duration }}m</span>
+                        <span>•</span>
+                        <span>🗣 {{ sim_movie.language.name }}</span>
+                    </div>
+
+                    <div class="catalog-genres-row">
+                        {% for genre in sim_movie.genres.all %}
+                            <span class="catalog-genre-pill">{{ genre.name }}</span>
+                        {% endfor %}
+                    </div>
+
+                    <div class="catalog-card-footer">
+                        <a href="{% url 'movie_detail' sim_movie.id %}" class="btn btn-primary btn-block">
+                            View Showtimes
+                        </a>
+                    </div>
+                </div>
+            </article>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="empty-similar-card">
+            <div class="empty-icon">🎬</div>
+            <h2>No Similar Movies Found</h2>
+            <p>We couldn't find close matches for this movie right now. Explore our full catalog to discover more titles.</p>
+            <a href="{% url 'movie_discovery' %}" class="btn btn-primary btn-lg">
+                <span>Browse All Movies</span>
+                <span>→</span>
+            </a>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<style>
+    .similar-page-wrapper {
+        width: 100%;
+        background-color: var(--bg-canvas);
+        min-height: 85vh;
+    }
+
+    .similar-container {
+        max-width: 1400px;
+        margin: 0 auto;
+        padding: 3rem 1.5rem 6rem;
+    }
+
+    .page-header-bar {
+        margin-bottom: 2.5rem;
+        padding-bottom: 1.5rem;
+        border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .back-link {
+        font-size: 0.9rem;
+        font-weight: 700;
+        color: var(--text-secondary);
+        display: inline-block;
+        margin-bottom: 0.75rem;
+        transition: color var(--transition-fast);
+    }
+
+    .back-link:hover {
+        color: var(--accent-blue);
+    }
+
+    .header-title {
+        font-size: 2.25rem;
+        font-weight: 800;
+        color: var(--text-primary);
+        letter-spacing: -0.02em;
+        margin-bottom: 0.35rem;
+    }
+
+    .header-subtitle {
+        font-size: 1.05rem;
+        color: var(--text-secondary);
+    }
+
+    .movies-catalog-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+        gap: 2rem;
+    }
+
+    .catalog-movie-card {
+        background: #ffffff;
+        border: 1px solid var(--border-subtle);
+        border-radius: var(--radius-lg);
+        box-shadow: var(--shadow-sm);
+        overflow: hidden;
+        display: flex;
+        flex-direction: column;
+        transition: transform var(--transition-base), box-shadow var(--transition-base);
+    }
+
+    .catalog-movie-card:hover {
+        transform: translateY(-5px);
+        box-shadow: var(--shadow-xl);
+        border-color: var(--border-medium);
+    }
+
+    .card-poster-wrap {
+        position: relative;
+        width: 100%;
+        aspect-ratio: 2 / 3;
+        background: #f1f5f9;
+        overflow: hidden;
+    }
+
+    .catalog-poster-img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        transition: transform var(--transition-smooth);
+    }
+
+    .catalog-movie-card:hover .catalog-poster-img {
+        transform: scale(1.04);
+    }
+
+    .catalog-poster-empty {
+        width: 100%;
+        height: 100%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 2.5rem;
+        color: var(--text-tertiary);
+    }
+
+    .catalog-poster-badges {
+        position: absolute;
+        top: 10px;
+        left: 10px;
+        right: 10px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        pointer-events: none;
+    }
+
+    .card-info-wrap {
+        padding: 1.25rem;
+        display: flex;
+        flex-direction: column;
+        flex: 1;
+    }
+
+    .catalog-movie-title {
+        font-size: 1.1rem;
+        font-weight: 700;
+        color: var(--text-primary);
+        margin-bottom: 0.4rem;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    .catalog-movie-meta {
+        font-size: 0.85rem;
+        color: var(--text-secondary);
+        display: flex;
+        gap: 6px;
+        margin-bottom: 0.85rem;
+    }
+
+    .catalog-genres-row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 5px;
+        margin-bottom: 1.25rem;
+    }
+
+    .catalog-genre-pill {
+        font-size: 0.725rem;
+        font-weight: 600;
+        padding: 0.2rem 0.55rem;
+        background: var(--bg-canvas-subtle);
+        border: 1px solid var(--border-subtle);
+        border-radius: var(--radius-full);
+        color: var(--text-secondary);
+    }
+
+    .catalog-card-footer {
+        margin-top: auto;
+    }
+
+    .empty-similar-card {
+        background: #ffffff;
+        border: 1px solid var(--border-subtle);
+        border-radius: var(--radius-xl);
+        padding: 5rem 2rem;
+        text-align: center;
+        box-shadow: var(--shadow-sm);
+        max-width: 600px;
+        margin: 2rem auto;
+    }
+
+    .empty-icon {
+        font-size: 3.5rem;
+        margin-bottom: 1.25rem;
+    }
+
+    .empty-similar-card h2 {
+        font-size: 1.75rem;
+        margin-bottom: 0.75rem;
+    }
+
+    .empty-similar-card p {
+        margin-bottom: 2rem;
+        font-size: 1rem;
+    }
+</style>
+{% endblock %}

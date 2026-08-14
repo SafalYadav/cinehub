@@ -1,0 +1,261 @@
+{% extends "movies/base.html" %}
+
+{% load custom_filters %}
+
+{% block title %}Payment Successful - CineHub{% endblock %}
+
+{% block content %}
+<div class="result-page-wrapper">
+    <div class="result-card-container">
+        <!-- Success Animated Check -->
+        <div class="status-icon-wrap success-pulse">
+            <div class="status-circle success-circle">
+                <span class="icon-mark">✓</span>
+            </div>
+        </div>
+
+        <span class="result-pretitle">BOOKING CONFIRMED</span>
+        <h1 class="result-title">Payment Successful!</h1>
+        <p class="result-subtitle">Your seats are secured and your digital ticket is ready.</p>
+
+        <!-- Booking Receipt Summary -->
+        <div class="receipt-card">
+            <div class="receipt-header">
+                <span class="receipt-tag">RECEIPT</span>
+                <span class="receipt-id">Reservation #{{ reservation.id }}</span>
+            </div>
+
+            <div class="receipt-movie-title">{{ reservation.show.movie.title }}</div>
+
+            <div class="receipt-grid">
+                <div class="receipt-item">
+                    <span class="lbl">🏢 Theatre</span>
+                    <span class="val">{{ reservation.show.screen.theater.name }}</span>
+                </div>
+                <div class="receipt-item">
+                    <span class="lbl">📍 Location</span>
+                    <span class="val">{{ reservation.show.screen.theater.location }}</span>
+                </div>
+                <div class="receipt-item">
+                    <span class="lbl">🖥 Screen</span>
+                    <span class="val">{{ reservation.show.screen.name }}</span>
+                </div>
+                <div class="receipt-item">
+                    <span class="lbl">📅 Date & Time</span>
+                    <span class="val">{{ reservation.show.show_datetime|date:"M d, Y" }} at {{ reservation.show.show_datetime|time:"g:i A" }}</span>
+                </div>
+                <div class="receipt-item">
+                    <span class="lbl">💺 Seats</span>
+                    <span class="val seat-tags-val">
+                        {% for seat in reservation.reserved_seats.all %}
+                            <span class="seat-badge">{{ seat.seat.row }}{{ seat.seat.number }}</span>
+                        {% endfor %}
+                    </span>
+                </div>
+                <div class="receipt-item total-item">
+                    <span class="lbl">Total Paid</span>
+                    <span class="val price-val">₹{{ reservation.reserved_seats.count|mul:reservation.show.price }}</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Next Actions -->
+        <div class="result-actions">
+            <a href="{% url 'booking_history' %}" class="btn btn-primary btn-lg">
+                <span>View My Bookings</span>
+                <span>→</span>
+            </a>
+            <a href="{% url 'movie_discovery' %}" class="btn btn-secondary btn-lg">
+                Browse More Movies
+            </a>
+        </div>
+    </div>
+</div>
+
+<style>
+    .result-page-wrapper {
+        width: 100%;
+        background-color: var(--bg-canvas);
+        min-height: 85vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 4rem 1.5rem;
+    }
+
+    .result-card-container {
+        max-width: 620px;
+        width: 100%;
+        text-align: center;
+        animation: fadeInUp 0.5s ease;
+    }
+
+    .status-icon-wrap {
+        margin-bottom: 1.5rem;
+    }
+
+    .status-circle {
+        width: 90px;
+        height: 90px;
+        border-radius: 50%;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        box-shadow: 0 10px 25px rgba(5, 150, 105, 0.25);
+    }
+
+    .success-circle {
+        background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+        color: #ffffff;
+    }
+
+    .icon-mark {
+        font-size: 2.75rem;
+        font-weight: 800;
+        line-height: 1;
+    }
+
+    .result-pretitle {
+        font-size: 0.8rem;
+        font-weight: 800;
+        letter-spacing: 0.1em;
+        color: var(--accent-emerald);
+        text-transform: uppercase;
+        display: block;
+        margin-bottom: 0.35rem;
+    }
+
+    .result-title {
+        font-size: 2.25rem;
+        font-weight: 800;
+        color: var(--text-primary);
+        letter-spacing: -0.02em;
+        margin-bottom: 0.5rem;
+    }
+
+    .result-subtitle {
+        font-size: 1.05rem;
+        color: var(--text-secondary);
+        margin-bottom: 2rem;
+    }
+
+    /* Receipt Card */
+    .receipt-card {
+        background: #ffffff;
+        border: 1px solid var(--border-subtle);
+        border-radius: var(--radius-xl);
+        padding: 2rem;
+        box-shadow: var(--shadow-md);
+        text-align: left;
+        margin-bottom: 2.5rem;
+        position: relative;
+    }
+
+    .receipt-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 1rem;
+    }
+
+    .receipt-tag {
+        font-size: 0.75rem;
+        font-weight: 800;
+        letter-spacing: 0.1em;
+        color: var(--text-tertiary);
+    }
+
+    .receipt-id {
+        font-size: 0.85rem;
+        font-weight: 700;
+        color: var(--text-secondary);
+    }
+
+    .receipt-movie-title {
+        font-size: 1.45rem;
+        font-weight: 800;
+        color: var(--text-primary);
+        padding-bottom: 1rem;
+        border-bottom: 1px solid var(--border-subtle);
+        margin-bottom: 1.25rem;
+    }
+
+    .receipt-grid {
+        display: flex;
+        flex-direction: column;
+        gap: 0.85rem;
+    }
+
+    .receipt-item {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        font-size: 0.925rem;
+    }
+
+    .receipt-item .lbl {
+        color: var(--text-secondary);
+        font-weight: 600;
+    }
+
+    .receipt-item .val {
+        color: var(--text-primary);
+        font-weight: 700;
+        text-align: right;
+    }
+
+    .seat-tags-val {
+        display: flex;
+        gap: 4px;
+        flex-wrap: wrap;
+        justify-content: flex-end;
+    }
+
+    .seat-badge {
+        padding: 0.2rem 0.55rem;
+        background: var(--accent-emerald-subtle);
+        border: 1px solid var(--accent-emerald-border);
+        border-radius: 4px;
+        color: var(--accent-emerald);
+        font-size: 0.85rem;
+        font-weight: 800;
+    }
+
+    .total-item {
+        padding-top: 1rem;
+        margin-top: 0.5rem;
+        border-top: 1px dashed var(--border-medium);
+        font-size: 1.1rem;
+    }
+
+    .total-item .lbl {
+        font-weight: 800;
+        color: var(--text-primary);
+    }
+
+    .price-val {
+        font-size: 1.65rem;
+        font-weight: 800;
+        color: var(--accent-emerald);
+    }
+
+    .result-actions {
+        display: flex;
+        gap: 1rem;
+        justify-content: center;
+    }
+
+    .result-actions .btn {
+        flex: 1;
+    }
+
+    @media (max-width: 600px) {
+        .result-actions {
+            flex-direction: column;
+        }
+        .receipt-card {
+            padding: 1.5rem;
+        }
+    }
+</style>
+{% endblock %}

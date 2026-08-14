@@ -1,0 +1,1048 @@
+<!DOCTYPE html>
+{% load i18n static %}
+<html lang="{{ LANGUAGE_CODE|default:'en-us' }}" dir="{{ LANGUAGE_BIDI|yesno:'rtl,ltr,auto' }}">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="NONE,NOARCHIVE">
+    <title>{% block title %}{% endblock %} | CineHub Admin</title>
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Outfit:wght@600;700;800&display=swap" rel="stylesheet">
+
+    <!-- Base Admin Stylesheet -->
+    <link rel="stylesheet" href="{% static 'admin/css/base.css' %}">
+    
+    {% block extrastyle %}{% endblock %}
+    {% if LANGUAGE_BIDI %}<link rel="stylesheet" href="{% static 'admin/css/rtl.css' %}">{% endif %}
+    {% block extrahead %}{% endblock %}
+
+    <style>
+        :root {
+            /* CineHub Modern SaaS Admin Light Palette */
+            --adm-bg: #f8fafc;
+            --adm-surface: #ffffff;
+            --adm-surface-alt: #f1f5f9;
+            --adm-border: #e2e8f0;
+            --adm-border-focus: #6366f1;
+            
+            --adm-text-main: #0f172a;
+            --adm-text-muted: #64748b;
+            --adm-text-light: #94a3b8;
+            
+            --adm-primary: #4f46e5;
+            --adm-primary-hover: #4338ca;
+            --adm-primary-light: #eef2ff;
+            
+            --adm-accent-purple: #7c3aed;
+            --adm-accent-emerald: #10b981;
+            --adm-accent-rose: #ef4444;
+            --adm-accent-amber: #f59e0b;
+            --adm-accent-sky: #0ea5e9;
+            
+            --adm-sidebar-w: 260px;
+            --adm-topbar-h: 70px;
+            --adm-radius-sm: 6px;
+            --adm-radius-md: 10px;
+            --adm-radius-lg: 14px;
+            --adm-radius-xl: 20px;
+            
+            --adm-shadow-sm: 0 1px 2px 0 rgba(15, 23, 42, 0.05);
+            --adm-shadow-md: 0 4px 6px -1px rgba(15, 23, 42, 0.07), 0 2px 4px -2px rgba(15, 23, 42, 0.05);
+            --adm-shadow-lg: 0 10px 25px -3px rgba(15, 23, 42, 0.08), 0 4px 6px -4px rgba(15, 23, 42, 0.04);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background-color: var(--adm-bg) !important;
+            color: var(--adm-text-main) !important;
+            font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif !important;
+            font-size: 14px !important;
+            line-height: 1.5 !important;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* -------------------------------------------------------------
+           ADMIN LAYOUT STRUCTURE
+        ------------------------------------------------------------- */
+        .admin-app-container {
+            display: flex;
+            min-height: 100vh;
+            width: 100%;
+        }
+
+        /* SIDEBAR */
+        .admin-sidebar {
+            width: var(--adm-sidebar-w);
+            background: #ffffff;
+            border-right: 1px solid var(--adm-border);
+            display: flex;
+            flex-direction: column;
+            position: fixed;
+            top: 0;
+            bottom: 0;
+            left: 0;
+            z-index: 1000;
+            transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .sidebar-brand {
+            height: var(--adm-topbar-h);
+            display: flex;
+            align-items: center;
+            padding: 0 20px;
+            border-bottom: 1px solid var(--adm-border);
+            gap: 12px;
+            text-decoration: none;
+        }
+
+        .brand-icon-box {
+            width: 38px;
+            height: 38px;
+            background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%);
+            border-radius: var(--adm-radius-md);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            box-shadow: 0 4px 10px rgba(79, 70, 229, 0.25);
+            flex-shrink: 0;
+        }
+
+        .brand-text-title {
+            font-family: 'Outfit', sans-serif;
+            font-weight: 800;
+            font-size: 1.2rem;
+            color: var(--adm-text-main);
+            letter-spacing: -0.02em;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .brand-text-badge {
+            font-size: 0.65rem;
+            font-weight: 800;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            background: var(--adm-primary-light);
+            color: var(--adm-primary);
+            padding: 2px 6px;
+            border-radius: 4px;
+        }
+
+        .sidebar-nav-scroll {
+            flex: 1;
+            overflow-y: auto;
+            padding: 20px 14px;
+            display: flex;
+            flex-direction: column;
+            gap: 22px;
+        }
+
+        .nav-section-title {
+            font-size: 0.7rem;
+            font-weight: 800;
+            color: var(--adm-text-light);
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            padding: 0 10px 8px;
+        }
+
+        .nav-links-list {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 3px;
+        }
+
+        .nav-link-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 9px 12px;
+            border-radius: var(--adm-radius-md);
+            color: var(--adm-text-muted);
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 0.875rem;
+            transition: all 0.2s ease;
+        }
+
+        .nav-link-item:hover {
+            background: var(--adm-surface-alt);
+            color: var(--adm-text-main);
+            transform: translateX(2px);
+        }
+
+        .nav-link-item.active {
+            background: var(--adm-primary-light);
+            color: var(--adm-primary);
+            font-weight: 700;
+        }
+
+        .nav-link-icon {
+            font-size: 1.1rem;
+            width: 22px;
+            text-align: center;
+            flex-shrink: 0;
+        }
+
+        .sidebar-footer {
+            padding: 14px;
+            border-top: 1px solid var(--adm-border);
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            background: #fafafa;
+        }
+
+        .sidebar-footer-link {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 8px 12px;
+            border-radius: var(--adm-radius-sm);
+            color: var(--adm-text-muted);
+            text-decoration: none;
+            font-size: 0.825rem;
+            font-weight: 600;
+            transition: all 0.2s ease;
+        }
+
+        .sidebar-footer-link:hover {
+            background: #ffffff;
+            color: var(--adm-text-main);
+            box-shadow: var(--adm-shadow-sm);
+        }
+
+        /* MAIN CONTENT WRAPPER */
+        .admin-main-wrap {
+            margin-left: var(--adm-sidebar-w);
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            min-width: 0;
+            background: var(--adm-bg);
+        }
+
+        /* TOPBAR */
+        .admin-topbar {
+            height: var(--adm-topbar-h);
+            background: #ffffff;
+            border-bottom: 1px solid var(--adm-border);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 28px;
+            position: sticky;
+            top: 0;
+            z-index: 900;
+            box-shadow: var(--adm-shadow-sm);
+        }
+
+        .topbar-left {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .mobile-menu-btn {
+            display: none;
+            background: transparent;
+            border: 1px solid var(--adm-border);
+            border-radius: var(--adm-radius-sm);
+            padding: 6px 10px;
+            font-size: 1.25rem;
+            cursor: pointer;
+            color: var(--adm-text-main);
+        }
+
+        .topbar-title {
+            font-size: 1.15rem;
+            font-weight: 800;
+            color: var(--adm-text-main);
+            letter-spacing: -0.01em;
+        }
+
+        .topbar-right {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .user-pill-badge {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 6px 12px;
+            background: var(--adm-surface-alt);
+            border: 1px solid var(--adm-border);
+            border-radius: var(--adm-radius-xl);
+            text-decoration: none;
+            color: var(--adm-text-main);
+        }
+
+        .user-avatar-circle {
+            width: 28px;
+            height: 28px;
+            background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%);
+            color: #ffffff;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 800;
+            font-size: 0.75rem;
+        }
+
+        .user-info-text {
+            display: flex;
+            flex-direction: column;
+            line-height: 1.2;
+            text-align: left;
+        }
+
+        .user-name-str {
+            font-weight: 700;
+            font-size: 0.85rem;
+        }
+
+        .user-role-str {
+            font-size: 0.7rem;
+            color: var(--adm-text-muted);
+            font-weight: 600;
+        }
+
+        .topbar-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 8px 14px;
+            border-radius: var(--adm-radius-md);
+            font-weight: 700;
+            font-size: 0.825rem;
+            text-decoration: none;
+            transition: all 0.2s ease;
+            white-space: nowrap;
+        }
+
+        .btn-view-site {
+            background: #ffffff;
+            border: 1px solid var(--adm-border);
+            color: var(--adm-text-muted);
+        }
+
+        .btn-view-site:hover {
+            border-color: var(--adm-primary);
+            color: var(--adm-primary);
+            background: var(--adm-primary-light);
+        }
+
+        .btn-logout {
+            background: #fef2f2;
+            border: 1px solid #fecaca;
+            color: #dc2626;
+        }
+
+        .btn-logout:hover {
+            background: #fee2e2;
+            color: #b91c1c;
+        }
+
+        /* BREADCRUMBS */
+        .admin-breadcrumbs-wrap {
+            background: #ffffff;
+            border-bottom: 1px solid var(--adm-border);
+            padding: 10px 28px;
+            font-size: 0.85rem;
+            color: var(--adm-text-muted);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .admin-breadcrumbs-wrap a {
+            color: var(--adm-primary);
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        .admin-breadcrumbs-wrap a:hover {
+            text-decoration: underline;
+        }
+
+        .breadcrumbs-sep {
+            color: var(--adm-text-light);
+        }
+
+        /* MESSAGES & ALERTS */
+        .admin-messages-box {
+            padding: 20px 28px 0;
+        }
+
+        .messagelist {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .messagelist li {
+            padding: 12px 18px;
+            border-radius: var(--adm-radius-md);
+            font-weight: 600;
+            font-size: 0.875rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            box-shadow: var(--adm-shadow-sm);
+        }
+
+        .messagelist li.success {
+            background: #ecfdf5;
+            border: 1px solid #a7f3d0;
+            color: #065f46;
+        }
+
+        .messagelist li.warning {
+            background: #fffbeb;
+            border: 1px solid #fde68a;
+            color: #92400e;
+        }
+
+        .messagelist li.error {
+            background: #fef2f2;
+            border: 1px solid #fecaca;
+            color: #991b1b;
+        }
+
+        .messagelist li.info {
+            background: #eff6ff;
+            border: 1px solid #bfdbfe;
+            color: #1e40af;
+        }
+
+        /* MAIN CONTENT AREA */
+        .admin-body-content {
+            padding: 24px 28px 60px;
+            flex: 1;
+            width: 100%;
+        }
+
+        /* -------------------------------------------------------------
+           GLOBAL DJANGO ADMIN ELEMENT OVERRIDES
+        ------------------------------------------------------------- */
+        /* Headings */
+        h1, h2, h3, h4 {
+            color: var(--adm-text-main) !important;
+            font-weight: 800 !important;
+        }
+
+        /* Action Buttons */
+        .button, input[type=submit], input[type=button], .submit-row input, a.button {
+            background: var(--adm-primary) !important;
+            color: #ffffff !important;
+            border: none !important;
+            border-radius: var(--adm-radius-md) !important;
+            padding: 9px 18px !important;
+            font-weight: 700 !important;
+            font-size: 0.875rem !important;
+            font-family: inherit !important;
+            cursor: pointer !important;
+            text-decoration: none !important;
+            display: inline-flex !important;
+            align-items: center !important;
+            justify-content: center !important;
+            box-shadow: 0 1px 3px rgba(79, 70, 229, 0.2) !important;
+            transition: all 0.2s ease !important;
+        }
+
+        .button:hover, input[type=submit]:hover, input[type=button]:hover, .submit-row input:hover, a.button:hover {
+            background: var(--adm-primary-hover) !important;
+            box-shadow: 0 4px 10px rgba(79, 70, 229, 0.3) !important;
+            transform: translateY(-1px) !important;
+        }
+
+        .button.default, input[type=submit].default {
+            background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%) !important;
+        }
+
+        .button.deletelink, .deletelink {
+            background: #ef4444 !important;
+            color: #ffffff !important;
+            border: none !important;
+            border-radius: var(--adm-radius-md) !important;
+            padding: 9px 18px !important;
+        }
+
+        .button.deletelink:hover, .deletelink:hover {
+            background: #dc2626 !important;
+        }
+
+        /* Object Tools (Add button on top right of changelist) */
+        ul.object-tools {
+            display: flex;
+            gap: 10px;
+            list-style: none;
+            margin-bottom: 20px;
+            float: none !important;
+            justify-content: flex-end;
+        }
+
+        ul.object-tools li {
+            float: none !important;
+        }
+
+        ul.object-tools a {
+            background: var(--adm-primary) !important;
+            color: #ffffff !important;
+            border-radius: var(--adm-radius-md) !important;
+            padding: 10px 18px !important;
+            font-weight: 700 !important;
+            font-size: 0.85rem !important;
+            box-shadow: 0 2px 6px rgba(79, 70, 229, 0.25) !important;
+            transition: all 0.2s ease !important;
+            display: inline-flex !important;
+            align-items: center !important;
+            gap: 6px !important;
+        }
+
+        ul.object-tools a:hover {
+            background: var(--adm-primary-hover) !important;
+            transform: translateY(-1px) !important;
+        }
+
+        /* Form Inputs */
+        input[type=text], input[type=password], input[type=email], input[type=url],
+        input[type=number], input[type=date], input[type=time], input[type=datetime-local],
+        textarea, select {
+            background: #ffffff !important;
+            border: 1px solid var(--adm-border) !important;
+            border-radius: var(--adm-radius-sm) !important;
+            padding: 8px 12px !important;
+            color: var(--adm-text-main) !important;
+            font-family: inherit !important;
+            font-size: 0.875rem !important;
+            outline: none !important;
+            transition: border-color 0.2s, box-shadow 0.2s !important;
+        }
+
+        input[type=text]:focus, input[type=password]:focus, input[type=email]:focus, input[type=url]:focus,
+        input[type=number]:focus, input[type=date]:focus, input[type=time]:focus, input[type=datetime-local]:focus,
+        textarea:focus, select:focus {
+            border-color: var(--adm-border-focus) !important;
+            box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.15) !important;
+        }
+
+        /* Changelist Container & Results Table */
+        #changelist {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        #changelist-form {
+            background: #ffffff;
+            border: 1px solid var(--adm-border);
+            border-radius: var(--adm-radius-lg);
+            overflow: hidden;
+            box-shadow: var(--adm-shadow-sm);
+        }
+
+        #changelist .actions {
+            padding: 14px 20px;
+            background: #ffffff;
+            border-bottom: 1px solid var(--adm-border);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            color: var(--adm-text-muted);
+            flex-wrap: wrap;
+        }
+
+        #changelist .actions select {
+            min-width: 200px;
+        }
+
+        #toolbar {
+            background: #ffffff !important;
+            border: 1px solid var(--adm-border) !important;
+            border-radius: var(--adm-radius-lg) !important;
+            padding: 14px 20px !important;
+            box-shadow: var(--adm-shadow-sm) !important;
+            margin-bottom: 16px !important;
+        }
+
+        #toolbar form input[type=text] {
+            min-width: 280px;
+            margin-right: 8px;
+        }
+
+        /* Result Tables */
+        #result_list, table {
+            width: 100% !important;
+            border-collapse: collapse !important;
+            background: #ffffff !important;
+        }
+
+        #result_list th, table th {
+            background: #f8fafc !important;
+            color: var(--adm-text-muted) !important;
+            font-size: 0.75rem !important;
+            font-weight: 800 !important;
+            text-transform: uppercase !important;
+            letter-spacing: 0.05em !important;
+            padding: 12px 18px !important;
+            border-bottom: 1px solid var(--adm-border) !important;
+            border-top: none !important;
+        }
+
+        #result_list th a, table th a {
+            color: var(--adm-text-muted) !important;
+            text-decoration: none !important;
+        }
+
+        #result_list td, table td {
+            padding: 12px 18px !important;
+            border-bottom: 1px solid #f1f5f9 !important;
+            color: var(--adm-text-main) !important;
+            font-size: 0.875rem !important;
+        }
+
+        #result_list tr:hover, table tr:hover {
+            background: #f8fafc !important;
+        }
+
+        #result_list a, table a {
+            color: var(--adm-primary) !important;
+            font-weight: 600 !important;
+            text-decoration: none !important;
+        }
+
+        #result_list a:hover, table a:hover {
+            text-decoration: underline !important;
+        }
+
+        /* Changelist Filter Sidebar */
+        #changelist-filter {
+            background: #ffffff !important;
+            border: 1px solid var(--adm-border) !important;
+            border-radius: var(--adm-radius-lg) !important;
+            padding: 18px !important;
+            box-shadow: var(--adm-shadow-sm) !important;
+            min-width: 240px !important;
+        }
+
+        #changelist-filter h2 {
+            font-size: 0.85rem !important;
+            font-weight: 800 !important;
+            text-transform: uppercase !important;
+            letter-spacing: 0.05em !important;
+            color: var(--adm-text-main) !important;
+            margin-bottom: 14px !important;
+            padding-bottom: 8px !important;
+            border-bottom: 1px solid var(--adm-border) !important;
+        }
+
+        #changelist-filter h3 {
+            font-size: 0.75rem !important;
+            font-weight: 800 !important;
+            color: var(--adm-text-muted) !important;
+            text-transform: uppercase !important;
+            margin-top: 14px !important;
+            margin-bottom: 6px !important;
+        }
+
+        #changelist-filter ul {
+            padding-left: 0 !important;
+            list-style: none !important;
+            display: flex !important;
+            flex-direction: column !important;
+            gap: 4px !important;
+        }
+
+        #changelist-filter li {
+            font-size: 0.825rem !important;
+        }
+
+        #changelist-filter li.selected a {
+            color: var(--adm-primary) !important;
+            font-weight: 800 !important;
+        }
+
+        #changelist-filter a {
+            color: var(--adm-text-muted) !important;
+            text-decoration: none !important;
+        }
+
+        #changelist-filter a:hover {
+            color: var(--adm-text-main) !important;
+        }
+
+        /* Pagination */
+        .paginator {
+            background: #ffffff !important;
+            border-top: 1px solid var(--adm-border) !important;
+            padding: 14px 20px !important;
+            color: var(--adm-text-muted) !important;
+            font-size: 0.85rem !important;
+            display: flex !important;
+            align-items: center !important;
+            gap: 8px !important;
+        }
+
+        .paginator a {
+            padding: 4px 10px !important;
+            border-radius: var(--adm-radius-sm) !important;
+            background: var(--adm-surface-alt) !important;
+            color: var(--adm-text-main) !important;
+            text-decoration: none !important;
+            font-weight: 600 !important;
+        }
+
+        .paginator a:hover {
+            background: var(--adm-primary-light) !important;
+            color: var(--adm-primary) !important;
+        }
+
+        /* Change Form Card */
+        .change-form form {
+            background: #ffffff;
+            border: 1px solid var(--adm-border);
+            border-radius: var(--adm-radius-lg);
+            padding: 24px 30px;
+            box-shadow: var(--adm-shadow-sm);
+        }
+
+        fieldset.module {
+            background: #ffffff !important;
+            border: 1px solid var(--adm-border) !important;
+            border-radius: var(--adm-radius-md) !important;
+            margin-bottom: 24px !important;
+            padding: 20px !important;
+            box-shadow: none !important;
+        }
+
+        fieldset.module h2 {
+            font-size: 1rem !important;
+            font-weight: 800 !important;
+            color: var(--adm-text-main) !important;
+            margin-bottom: 16px !important;
+            padding-bottom: 8px !important;
+            border-bottom: 1px solid var(--adm-border) !important;
+            background: none !important;
+        }
+
+        .form-row {
+            padding: 12px 0 !important;
+            border-bottom: 1px solid #f1f5f9 !important;
+            display: flex !important;
+            align-items: center !important;
+            gap: 20px !important;
+        }
+
+        .form-row:last-child {
+            border-bottom: none !important;
+        }
+
+        .form-row label {
+            min-width: 160px !important;
+            font-weight: 700 !important;
+            color: var(--adm-text-main) !important;
+            font-size: 0.875rem !important;
+        }
+
+        .submit-row {
+            background: #f8fafc !important;
+            border: 1px solid var(--adm-border) !important;
+            border-radius: var(--adm-radius-md) !important;
+            padding: 16px 20px !important;
+            margin-top: 24px !important;
+            display: flex !important;
+            align-items: center !important;
+            gap: 12px !important;
+            flex-wrap: wrap;
+        }
+
+        /* Inlines */
+        .inline-group {
+            background: #ffffff !important;
+            border: 1px solid var(--adm-border) !important;
+            border-radius: var(--adm-radius-md) !important;
+            margin-bottom: 24px !important;
+            overflow: hidden !important;
+        }
+
+        .inline-group h2 {
+            background: #f8fafc !important;
+            padding: 12px 18px !important;
+            font-size: 0.95rem !important;
+            font-weight: 800 !important;
+            border-bottom: 1px solid var(--adm-border) !important;
+        }
+
+        /* RESPONSIVE */
+        @media (max-width: 1024px) {
+            .admin-sidebar {
+                transform: translateX(-100%);
+            }
+            .admin-sidebar.open {
+                transform: translateX(0);
+            }
+            .admin-main-wrap {
+                margin-left: 0;
+            }
+            .mobile-menu-btn {
+                display: inline-block;
+            }
+        }
+    </style>
+</head>
+
+<body class="{% block bodyclass %}{% endblock %}">
+
+<div class="admin-app-container">
+
+    <!-- =========================================================
+         LEFT SIDEBAR
+    ========================================================= -->
+    <aside class="admin-sidebar" id="adminSidebar">
+        <!-- Brand -->
+        <a href="{% url 'admin:index' %}" class="sidebar-brand">
+            <div class="brand-icon-box">🎬</div>
+            <div class="brand-text-title">
+                <span>CineHub</span>
+                <span class="brand-text-badge">ADMIN</span>
+            </div>
+        </a>
+
+        <!-- Nav Scroll -->
+        <div class="sidebar-nav-scroll">
+            
+            <!-- Main Section -->
+            <div>
+                <div class="nav-section-title">Overview</div>
+                <ul class="nav-links-list">
+                    <li>
+                        <a href="{% url 'admin:index' %}" class="nav-link-item {% if request.path == '/admin/' %}active{% endif %}">
+                            <span class="nav-link-icon">📊</span>
+                            <span>Dashboard</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="{% url 'analytics_dashboard' %}" class="nav-link-item {% if '/admin/analytics/' in request.path %}active{% endif %}">
+                            <span class="nav-link-icon">📈</span>
+                            <span>Executive Analytics</span>
+                        </a>
+                    </li>
+                </ul>
+            </div>
+
+            <!-- Cinema Catalog -->
+            <div>
+                <div class="nav-section-title">Cinema & Shows</div>
+                <ul class="nav-links-list">
+                    <li>
+                        <a href="/admin/movies/movie/" class="nav-link-item {% if '/admin/movies/movie/' in request.path %}active{% endif %}">
+                            <span class="nav-link-icon">🎬</span>
+                            <span>Movies</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="/admin/movies/show/" class="nav-link-item {% if '/admin/movies/show/' in request.path %}active{% endif %}">
+                            <span class="nav-link-icon">🕐</span>
+                            <span>Shows & Timings</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="/admin/movies/theater/" class="nav-link-item {% if '/admin/movies/theater/' in request.path %}active{% endif %}">
+                            <span class="nav-link-icon">🏢</span>
+                            <span>Theatres</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="/admin/movies/screen/" class="nav-link-item {% if '/admin/movies/screen/' in request.path %}active{% endif %}">
+                            <span class="nav-link-icon">🖥️</span>
+                            <span>Screens</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="/admin/movies/seat/" class="nav-link-item {% if '/admin/movies/seat/' in request.path %}active{% endif %}">
+                            <span class="nav-link-icon">💺</span>
+                            <span>Auditorium Seats</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="/admin/movies/genre/" class="nav-link-item {% if '/admin/movies/genre/' in request.path %}active{% endif %}">
+                            <span class="nav-link-icon">🏷️</span>
+                            <span>Genres</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="/admin/movies/language/" class="nav-link-item {% if '/admin/movies/language/' in request.path %}active{% endif %}">
+                            <span class="nav-link-icon">🌐</span>
+                            <span>Languages</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="/admin/movies/castmember/" class="nav-link-item {% if '/admin/movies/castmember/' in request.path %}active{% endif %}">
+                            <span class="nav-link-icon">🎭</span>
+                            <span>Cast & Crew</span>
+                        </a>
+                    </li>
+                </ul>
+            </div>
+
+            <!-- Bookings & Payments -->
+            <div>
+                <div class="nav-section-title">Sales & Bookings</div>
+                <ul class="nav-links-list">
+                    <li>
+                        <a href="/admin/movies/booking/" class="nav-link-item {% if '/admin/movies/booking/' in request.path %}active{% endif %}">
+                            <span class="nav-link-icon">🎟️</span>
+                            <span>Customer Bookings</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="/admin/movies/reservation/" class="nav-link-item {% if '/admin/movies/reservation/' in request.path %}active{% endif %}">
+                            <span class="nav-link-icon">⏳</span>
+                            <span>Seat Reservations</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="/admin/movies/payment/" class="nav-link-item {% if '/admin/movies/payment/' in request.path %}active{% endif %}">
+                            <span class="nav-link-icon">💳</span>
+                            <span>Payment Orders</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="/admin/movies/paymenttransaction/" class="nav-link-item {% if '/admin/movies/paymenttransaction/' in request.path %}active{% endif %}">
+                            <span class="nav-link-icon">🧾</span>
+                            <span>Transactions Log</span>
+                        </a>
+                    </li>
+                </ul>
+            </div>
+
+            <!-- User Management -->
+            <div>
+                <div class="nav-section-title">User Management</div>
+                <ul class="nav-links-list">
+                    <li>
+                        <a href="/admin/accounts/user/" class="nav-link-item {% if '/admin/accounts/user/' in request.path %}active{% endif %}">
+                            <span class="nav-link-icon">👥</span>
+                            <span>Users & Staff</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="/admin/auth/group/" class="nav-link-item {% if '/admin/auth/group/' in request.path %}active{% endif %}">
+                            <span class="nav-link-icon">🛡️</span>
+                            <span>Permission Groups</span>
+                        </a>
+                    </li>
+                </ul>
+            </div>
+
+        </div>
+
+        <!-- Sidebar Footer -->
+        <div class="sidebar-footer">
+            <a href="/" class="sidebar-footer-link" target="_blank">
+                <span>🌐</span>
+                <span>View Customer Site</span>
+            </a>
+            <a href="{% url 'admin:logout' %}" class="sidebar-footer-link" style="color: #dc2626;">
+                <span>🚪</span>
+                <span>Sign Out</span>
+            </a>
+        </div>
+    </aside>
+
+    <!-- =========================================================
+         MAIN CONTENT AREA
+    ========================================================= -->
+    <div class="admin-main-wrap">
+        
+        <!-- Top Bar -->
+        <header class="admin-topbar">
+            <div class="topbar-left">
+                <button class="mobile-menu-btn" onclick="document.getElementById('adminSidebar').classList.toggle('open')">
+                    ☰
+                </button>
+                <div class="topbar-title">
+                    {% block content_title_header %}
+                        {% if title %}{{ title }}{% else %}Control Center{% endif %}
+                    {% endblock %}
+                </div>
+            </div>
+
+            <div class="topbar-right">
+                <a href="/" class="topbar-btn btn-view-site" target="_blank">
+                    <span>🌐 Live Storefront</span>
+                </a>
+
+                {% if user.is_authenticated %}
+                <div class="user-pill-badge">
+                    <div class="user-avatar-circle">
+                        {{ user.username|make_list|first|upper }}
+                    </div>
+                    <div class="user-info-text">
+                        <span class="user-name-str">{{ user.username }}</span>
+                        <span class="user-role-str">{% if user.is_superuser %}Super Admin{% else %}Staff Manager{% endif %}</span>
+                    </div>
+                </div>
+                {% endif %}
+
+                <a href="{% url 'admin:logout' %}" class="topbar-btn btn-logout">
+                    <span>Sign Out</span>
+                </a>
+            </div>
+        </header>
+
+        <!-- Breadcrumbs -->
+        {% block breadcrumbs %}
+        <div class="admin-breadcrumbs-wrap">
+            <a href="{% url 'admin:index' %}">Home</a>
+            {% if title %}
+                <span class="breadcrumbs-sep">/</span>
+                <span>{{ title }}</span>
+            {% endif %}
+        </div>
+        {% endblock %}
+
+        <!-- Messages Container -->
+        {% if messages %}
+        <div class="admin-messages-box">
+            <ul class="messagelist">
+                {% for message in messages %}
+                    <li{% if message.tags %} class="{{ message.tags }}"{% endif %}>
+                        {% if message.tags == 'success' %}✓{% elif message.tags == 'error' %}⚠️{% else %}ℹ️{% endif %}
+                        {{ message|capfirst }}
+                    </li>
+                {% endfor %}
+            </ul>
+        </div>
+        {% endif %}
+
+        <!-- Body Content -->
+        <main class="admin-body-content">
+            {% block content %}{% endblock %}
+        </main>
+
+    </div>
+
+</div>
+
+</body>
+</html>

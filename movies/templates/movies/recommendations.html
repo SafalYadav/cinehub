@@ -1,171 +1,258 @@
-{% extends "base.html" %}
+{% extends "movies/base.html" %}
 
-{% block title %}Recommended For You{% endblock %}
+{% block title %}Recommended For You - CineHub{% endblock %}
 
 {% block content %}
-<div class="container">
-    <h1>🎯 Recommended For You</h1>
-    <p class="subtitle">Personalized movie recommendations based on your preferences</p>
-    
-    {% if recommendations %}
-    <div class="movies-grid">
-        {% for movie in recommendations %}
-        <div class="movie-card">
-            <div class="movie-poster">
-                {% if movie.posters.exists %}
-                <img src="{{ movie.posters.first.image.url }}" alt="{{ movie.title }}">
-                {% else %}
-                <div class="no-poster">No Poster</div>
-                {% endif %}
-                
-                {% if movie.is_trending %}
-                <span class="badge trending">🔥 Trending</span>
-                {% endif %}
-            </div>
-            
-            <div class="movie-info">
-                <h3>{{ movie.title }}</h3>
-                <div class="movie-meta">
-                    <span class="rating">⭐ {{ movie.average_rating }}</span>
-                    <span class="year">{{ movie.release_date.year }}</span>
-                    <span class="duration">{{ movie.duration }} min</span>
-                </div>
-                
-                <div class="genres">
-                    {% for genre in movie.genres.all %}
-                    <span class="genre-tag">{{ genre.name }}</span>
-                    {% endfor %}
-                </div>
-                
-                <div class="language">{{ movie.language.name }}</div>
-                
-                <a href="{% url 'movie_detail' movie.id %}" class="btn btn-primary">View Details</a>
-            </div>
+<div class="recommendations-page-wrapper">
+    <!-- Hero Banner -->
+    <section class="rec-hero-section">
+        <div class="rec-hero-container">
+            <span class="hero-tag">AI PERSONALIZATION</span>
+            <h1 class="hero-title">🎯 Handpicked For You</h1>
+            <p class="hero-subtitle">Personalized cinema recommendations curated based on your favorite genres and booking history.</p>
         </div>
-        {% endfor %}
+    </section>
+
+    <div class="rec-body-container">
+        {% if recommendations %}
+        <div class="movies-catalog-grid">
+            {% for movie in recommendations %}
+            <article class="catalog-movie-card">
+                <div class="card-poster-wrap">
+                    {% if movie.posters.exists %}
+                        <img src="{{ movie.posters.first.image.url }}" alt="{{ movie.title }}" class="catalog-poster-img" loading="lazy">
+                    {% else %}
+                        <div class="catalog-poster-empty">
+                            <span>🎬</span>
+                        </div>
+                    {% endif %}
+                    <div class="catalog-poster-badges">
+                        <span class="badge badge-rating">⭐ {{ movie.average_rating }}</span>
+                        {% if movie.is_trending %}
+                            <span class="badge badge-trending">Trending</span>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <div class="card-info-wrap">
+                    <h3 class="catalog-movie-title" title="{{ movie.title }}">{{ movie.title }}</h3>
+                    <div class="catalog-movie-meta">
+                        <span>⏱ {{ movie.duration }}m</span>
+                        <span>•</span>
+                        <span>🗣 {{ movie.language.name }}</span>
+                    </div>
+
+                    <div class="catalog-genres-row">
+                        {% for genre in movie.genres.all %}
+                            <span class="catalog-genre-pill">{{ genre.name }}</span>
+                        {% endfor %}
+                    </div>
+
+                    <div class="catalog-card-footer">
+                        <a href="{% url 'movie_detail' movie.id %}" class="btn btn-primary btn-block">
+                            View Showtimes
+                        </a>
+                    </div>
+                </div>
+            </article>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="empty-rec-card">
+            <div class="empty-icon">🎯</div>
+            <h2>No Recommendations Yet</h2>
+            <p>We need a little more activity to personalize your movie suggestions. Explore now showing movies and start booking to unlock custom recommendations!</p>
+            <a href="{% url 'movie_discovery' %}" class="btn btn-gold btn-lg">
+                <span>Browse All Movies</span>
+                <span>→</span>
+            </a>
+        </div>
+        {% endif %}
     </div>
-    {% else %}
-    <div class="no-recommendations">
-        <p>We don't have enough data to personalize recommendations yet.</p>
-        <p>Start booking movies to get personalized suggestions!</p>
-        <a href="{% url 'movie_discovery' %}" class="btn btn-primary">Browse Movies</a>
-    </div>
-    {% endif %}
 </div>
 
 <style>
-.subtitle {
-    color: #666;
-    margin-bottom: 30px;
-    font-size: 16px;
-}
+    .recommendations-page-wrapper {
+        width: 100%;
+        background-color: var(--bg-canvas);
+        min-height: 85vh;
+    }
 
-.movies-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
-    gap: 25px;
-}
+    .rec-hero-section {
+        background: linear-gradient(180deg, #f1f5f9 0%, #f8f9fc 100%);
+        padding: 4.5rem 1.5rem;
+        border-bottom: 1px solid var(--border-subtle);
+        text-align: center;
+    }
 
-.movie-card {
-    background: white;
-    border-radius: 8px;
-    overflow: hidden;
-    box-shadow: 0 2px 8px rgba(0,0,0,0.1);
-    transition: transform 0.3s, box-shadow 0.3s;
-}
+    .rec-hero-container {
+        max-width: 750px;
+        margin: 0 auto;
+        animation: fadeInUp 0.5s ease;
+    }
 
-.movie-card:hover {
-    transform: translateY(-5px);
-    box-shadow: 0 4px 16px rgba(0,0,0,0.2);
-}
+    .hero-tag {
+        font-size: 0.75rem;
+        font-weight: 800;
+        letter-spacing: 0.1em;
+        color: var(--accent-gold);
+        text-transform: uppercase;
+        display: block;
+        margin-bottom: 0.5rem;
+    }
 
-.movie-poster {
-    position: relative;
-    height: 350px;
-    background: #f0f0f0;
-    overflow: hidden;
-}
+    .hero-title {
+        font-size: clamp(2.2rem, 4vw, 3.25rem);
+        font-weight: 800;
+        color: var(--text-primary);
+        letter-spacing: -0.03em;
+        margin-bottom: 0.75rem;
+    }
 
-.movie-poster img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-}
+    .hero-subtitle {
+        font-size: 1.1rem;
+        color: var(--text-secondary);
+    }
 
-.no-poster {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    height: 100%;
-    color: #999;
-    font-size: 18px;
-}
+    .rec-body-container {
+        max-width: 1400px;
+        margin: 0 auto;
+        padding: 3.5rem 1.5rem 6rem;
+    }
 
-.badge.trending {
-    position: absolute;
-    top: 10px;
-    right: 10px;
-    background: #ff6b6b;
-    color: white;
-    padding: 5px 10px;
-    border-radius: 20px;
-    font-size: 12px;
-    font-weight: bold;
-}
+    .movies-catalog-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+        gap: 2rem;
+    }
 
-.movie-info {
-    padding: 15px;
-}
+    .catalog-movie-card {
+        background: #ffffff;
+        border: 1px solid var(--border-subtle);
+        border-radius: var(--radius-lg);
+        box-shadow: var(--shadow-sm);
+        overflow: hidden;
+        display: flex;
+        flex-direction: column;
+        transition: transform var(--transition-base), box-shadow var(--transition-base);
+    }
 
-.movie-info h3 {
-    margin: 0 0 10px 0;
-    font-size: 18px;
-    color: #333;
-}
+    .catalog-movie-card:hover {
+        transform: translateY(-5px);
+        box-shadow: var(--shadow-xl);
+        border-color: var(--border-medium);
+    }
 
-.movie-meta {
-    display: flex;
-    gap: 10px;
-    margin-bottom: 10px;
-    font-size: 14px;
-    color: #666;
-}
+    .card-poster-wrap {
+        position: relative;
+        width: 100%;
+        aspect-ratio: 2 / 3;
+        background: #f1f5f9;
+        overflow: hidden;
+    }
 
-.rating {
-    color: #ffc107;
-    font-weight: bold;
-}
+    .catalog-poster-img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        transition: transform var(--transition-smooth);
+    }
 
-.genres {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 5px;
-    margin-bottom: 10px;
-}
+    .catalog-movie-card:hover .catalog-poster-img {
+        transform: scale(1.04);
+    }
 
-.genre-tag {
-    background: #e9ecef;
-    padding: 3px 8px;
-    border-radius: 12px;
-    font-size: 12px;
-    color: #495057;
-}
+    .catalog-poster-empty {
+        width: 100%;
+        height: 100%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 2.5rem;
+        color: var(--text-tertiary);
+    }
 
-.language {
-    font-size: 14px;
-    color: #666;
-    margin-bottom: 15px;
-}
+    .catalog-poster-badges {
+        position: absolute;
+        top: 10px;
+        left: 10px;
+        right: 10px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        pointer-events: none;
+    }
 
-.no-recommendations {
-    text-align: center;
-    padding: 60px 20px;
-    color: #666;
-}
+    .card-info-wrap {
+        padding: 1.25rem;
+        display: flex;
+        flex-direction: column;
+        flex: 1;
+    }
 
-.no-recommendations p {
-    margin-bottom: 15px;
-    font-size: 16px;
-}
+    .catalog-movie-title {
+        font-size: 1.1rem;
+        font-weight: 700;
+        color: var(--text-primary);
+        margin-bottom: 0.4rem;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    .catalog-movie-meta {
+        font-size: 0.85rem;
+        color: var(--text-secondary);
+        display: flex;
+        gap: 6px;
+        margin-bottom: 0.85rem;
+    }
+
+    .catalog-genres-row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 5px;
+        margin-bottom: 1.25rem;
+    }
+
+    .catalog-genre-pill {
+        font-size: 0.725rem;
+        font-weight: 600;
+        padding: 0.2rem 0.55rem;
+        background: var(--bg-canvas-subtle);
+        border: 1px solid var(--border-subtle);
+        border-radius: var(--radius-full);
+        color: var(--text-secondary);
+    }
+
+    .catalog-card-footer {
+        margin-top: auto;
+    }
+
+    .empty-rec-card {
+        background: #ffffff;
+        border: 1px solid var(--border-subtle);
+        border-radius: var(--radius-xl);
+        padding: 5rem 2rem;
+        text-align: center;
+        box-shadow: var(--shadow-sm);
+        max-width: 600px;
+        margin: 2rem auto;
+    }
+
+    .empty-icon {
+        font-size: 3.5rem;
+        margin-bottom: 1.25rem;
+    }
+
+    .empty-rec-card h2 {
+        font-size: 1.75rem;
+        margin-bottom: 0.75rem;
+    }
+
+    .empty-rec-card p {
+        margin-bottom: 2rem;
+        font-size: 1rem;
+    }
 </style>
 {% endblock %}

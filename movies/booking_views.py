@@ -122,21 +122,20 @@ def reserve(request, show_id):
 
 @login_required
 def payment_page(request, reservation_id):
-
     reservation = get_object_or_404(
         Reservation,
         id=reservation_id,
         user=request.user
     )
-
+    total_amount = reservation.show.price * reservation.reserved_seats.count()
     return render(
         request,
         "movies/payment.html",
         {
-            "reservation": reservation
+            "reservation": reservation,
+            "total_amount": total_amount,
         }
     )
-
 
 @login_required
 def confirm_reservation(request, reservation_id):

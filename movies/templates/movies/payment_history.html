@@ -1,300 +1,268 @@
-{% extends "base.html" %}
+{% extends "movies/base.html" %}
 
-{% block title %}Payment History{% endblock %}
+{% block title %}Payment History - CineHub{% endblock %}
 
 {% block content %}
-<div class="container">
-    <h1>💳 Payment History</h1>
-    
-    {% if payments %}
-    <div class="payments-grid">
-        {% for payment in payments %}
-        <div class="payment-card">
-            <div class="payment-header">
-                <div class="status-indicator status-{{ payment.status|lower }}">
-                    {% if payment.status == 'SUCCESS' %}✓{% elif payment.status == 'FAILED' %}✗{% elif payment.status == 'PENDING' %}⏳{% elif payment.status == 'REFUNDED' %}↩{% else %}○{% endif %}
-                </div>
-                <div class="payment-status">{{ payment.status }}</div>
+<div class="payment-history-wrapper">
+    <div class="history-container">
+        <!-- Page Header -->
+        <div class="page-header-bar">
+            <div>
+                <span class="header-pretitle">FINANCIAL LEDGER</span>
+                <h1 class="header-title">Payment History</h1>
             </div>
-            
-            <div class="payment-details">
-                <div class="detail-row">
-                    <span class="label">Order ID:</span>
-                    <span class="value code">{{ payment.gateway_order_id }}</span>
-                </div>
-                <div class="detail-row">
-                    <span class="label">Payment ID:</span>
-                    <span class="value code">{{ payment.gateway_payment_id|default:"-" }}</span>
-                </div>
-                <div class="detail-row">
-                    <span class="label">Transaction ID:</span>
-                    <span class="value code">{{ payment.transaction_id|default:"-" }}</span>
-                </div>
-                <div class="detail-row">
-                    <span class="label">Movie:</span>
-                    <span class="value">{{ payment.reservation.show.movie.title }}</span>
-                </div>
-                <div class="detail-row">
-                    <span class="label">Amount:</span>
-                    <span class="value amount">₹{{ payment.amount }}</span>
-                </div>
-                <div class="detail-row">
-                    <span class="label">Date:</span>
-                    <span class="value">{{ payment.created_at|date:"M d, Y H:i" }}</span>
-                </div>
-                {% if payment.status == 'REFUNDED' %}
-                <div class="detail-row">
-                    <span class="label">Refund Status:</span>
-                    <span class="value badge badge-refunded">Refunded</span>
-                </div>
-                {% endif %}
-                {% if payment.webhook_received %}
-                <div class="detail-row">
-                    <span class="label">Webhook:</span>
-                    <span class="value">✓ Received</span>
-                </div>
-                {% endif %}
-            </div>
-            
-            <div class="payment-actions">
-                {% if payment.gateway_payment_id %}
-                <a href="{% url 'payment_details' payment.gateway_payment_id %}" class="btn btn-primary">View Details</a>
-                {% endif %}
-                {% if payment.status == 'FAILED' %}
-                <button onclick="retryPayment('{{ payment.reservation.id }}')" class="btn btn-secondary">Retry Payment</button>
-                {% endif %}
+            <a href="{% url 'booking_history' %}" class="btn btn-secondary">
+                View My Bookings
+            </a>
+        </div>
+
+        {% if payments %}
+        <div class="payments-ledger-card">
+            <div class="table-responsive">
+                <table class="ledger-table">
+                    <thead>
+                        <tr>
+                            <th>Status</th>
+                            <th>Movie / Show</th>
+                            <th>Order & Payment ID</th>
+                            <th>Date & Time</th>
+                            <th>Amount</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for payment in payments %}
+                        <tr class="ledger-row">
+                            <td>
+                                <span class="badge badge-{{ payment.status|lower }}">
+                                    {{ payment.status }}
+                                </span>
+                            </td>
+                            <td>
+                                <div class="movie-cell">
+                                    <div class="movie-title-bold">{{ payment.reservation.show.movie.title }}</div>
+                                    <div class="theatre-subtext">{{ payment.reservation.show.screen.theater.name }} • {{ payment.reservation.show.screen.name }}</div>
+                                </div>
+                            </td>
+                            <td>
+                                <div class="id-cell">
+                                    <span class="code-tag">Ord: {{ payment.gateway_order_id }}</span>
+                                    {% if payment.gateway_payment_id %}
+                                        <span class="code-tag sub-tag">Pay: {{ payment.gateway_payment_id }}</span>
+                                    {% endif %}
+                                </div>
+                            </td>
+                            <td>
+                                <div class="date-cell">
+                                    <span>{{ payment.created_at|date:"M d, Y" }}</span>
+                                    <span class="time-muted">{{ payment.created_at|time:"g:i A" }}</span>
+                                </div>
+                            </td>
+                            <td>
+                                <span class="amount-val">₹{{ payment.amount }}</span>
+                            </td>
+                            <td>
+                                <div class="actions-cell">
+                                    {% if payment.gateway_payment_id %}
+                                        <a href="{% url 'payment_details' payment.gateway_payment_id %}" class="btn btn-outline btn-sm">
+                                            Details
+                                        </a>
+                                    {% endif %}
+                                    {% if payment.status == 'FAILED' %}
+                                        <a href="{% url 'payment_page' payment.reservation.id %}" class="btn btn-primary btn-sm">
+                                            Retry
+                                        </a>
+                                    {% endif %}
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
             </div>
         </div>
-        {% endfor %}
+        {% else %}
+        <!-- Empty State -->
+        <div class="empty-payments-card">
+            <div class="empty-icon">💳</div>
+            <h2>No Payment Transactions</h2>
+            <p>You haven't initiated any payment transactions yet. Book a movie to see your transaction history.</p>
+            <a href="{% url 'movie_discovery' %}" class="btn btn-primary btn-lg">
+                <span>Browse Movies Now</span>
+                <span>→</span>
+            </a>
+        </div>
+        {% endif %}
     </div>
-    {% else %}
-    <div class="no-payments">
-        <div class="no-payments-icon">💳</div>
-        <h2>No Payment History</h2>
-        <p>You haven't made any payments yet. Start booking movies to see your payment history!</p>
-        <a href="{% url 'movie_discovery' %}" class="btn btn-primary">Browse Movies</a>
-    </div>
-    {% endif %}
 </div>
 
-<script>
-function retryPayment(reservationId) {
-    fetch('/api/payment/retry/', {
-        method: 'POST',
-        headers: {
-            'Content-Type': 'application/json',
-            'X-CSRFToken': getCookie('csrftoken')
-        },
-        body: JSON.stringify({ reservation_id: reservationId })
-    })
-    .then(response => response.json())
-    .then(data => {
-        if (data.success) {
-            alert('Payment retry initiated. Redirecting to payment page...');
-            window.location.href = `/payment/${reservationId}/`;
-        } else {
-            alert('Error: ' + data.error);
-        }
-    })
-    .catch(error => {
-        alert('Error: ' + error);
-    });
-}
-
-function getCookie(name) {
-    let cookieValue = null;
-    if (document.cookie && document.cookie !== '') {
-        const cookies = document.cookie.split(';');
-        for (let i = 0; i < cookies.length; i++) {
-            const cookie = cookies[i].trim();
-            if (cookie.substring(0, name.length + 1) === (name + '=')) {
-                cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
-                break;
-            }
-        }
-    }
-    return cookieValue;
-}
-</script>
-
 <style>
-.payments-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(400px, 1fr));
-    gap: 25px;
-    margin-top: 30px;
-}
+    .payment-history-wrapper {
+        width: 100%;
+        background-color: var(--bg-canvas);
+        min-height: 85vh;
+    }
 
-.payment-card {
-    background: white;
-    border-radius: 12px;
-    overflow: hidden;
-    box-shadow: 0 4px 12px rgba(0,0,0,0.1);
-    transition: transform 0.3s, box-shadow 0.3s;
-}
+    .history-container {
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 3rem 1.5rem 6rem;
+    }
 
-.payment-card:hover {
-    transform: translateY(-5px);
-    box-shadow: 0 8px 20px rgba(0,0,0,0.15);
-}
+    /* Page Header */
+    .page-header-bar {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-end;
+        margin-bottom: 2.5rem;
+        padding-bottom: 1.25rem;
+        border-bottom: 1px solid var(--border-subtle);
+        flex-wrap: wrap;
+        gap: 1.5rem;
+    }
 
-.payment-header {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding: 20px;
-    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-    color: white;
-}
+    .header-pretitle {
+        font-size: 0.75rem;
+        font-weight: 800;
+        letter-spacing: 0.1em;
+        color: var(--accent-gold);
+        text-transform: uppercase;
+        display: block;
+        margin-bottom: 0.25rem;
+    }
 
-.status-indicator {
-    width: 40px;
-    height: 40px;
-    border-radius: 50%;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 20px;
-    font-weight: bold;
-    background: rgba(255,255,255,0.2);
-}
+    .header-title {
+        font-size: 2rem;
+        font-weight: 800;
+        color: var(--text-primary);
+    }
 
-.status-success {
-    background: #28a745;
-}
+    /* Ledger Card */
+    .payments-ledger-card {
+        background: #ffffff;
+        border: 1px solid var(--border-subtle);
+        border-radius: var(--radius-xl);
+        box-shadow: var(--shadow-sm);
+        overflow: hidden;
+    }
 
-.status-failed {
-    background: #dc3545;
-}
+    .table-responsive {
+        width: 100%;
+        overflow-x: auto;
+    }
 
-.status-pending {
-    background: #ffc107;
-}
+    .ledger-table {
+        width: 100%;
+        border-collapse: collapse;
+        text-align: left;
+    }
 
-.status-cancelled {
-    background: #6c757d;
-}
+    .ledger-table th {
+        background: var(--bg-canvas-subtle);
+        padding: 1.1rem 1.5rem;
+        font-size: 0.75rem;
+        font-weight: 800;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: var(--text-tertiary);
+        border-bottom: 1px solid var(--border-subtle);
+    }
 
-.status-refunded {
-    background: #17a2b8;
-}
+    .ledger-table td {
+        padding: 1.25rem 1.5rem;
+        border-bottom: 1px solid var(--border-subtle);
+        vertical-align: middle;
+        font-size: 0.925rem;
+    }
 
-.payment-status {
-    font-size: 16px;
-    font-weight: 600;
-    text-transform: uppercase;
-}
+    .ledger-row:last-child td {
+        border-bottom: none;
+    }
 
-.payment-details {
-    padding: 20px;
-}
+    .ledger-row:hover {
+        background-color: var(--bg-canvas-subtle);
+    }
 
-.detail-row {
-    display: flex;
-    justify-content: space-between;
-    margin-bottom: 12px;
-    padding-bottom: 12px;
-    border-bottom: 1px solid #eee;
-}
+    .movie-cell {
+        display: flex;
+        flex-direction: column;
+        gap: 0.2rem;
+    }
 
-.detail-row:last-child {
-    border-bottom: none;
-    margin-bottom: 0;
-    padding-bottom: 0;
-}
+    .movie-title-bold {
+        font-weight: 700;
+        color: var(--text-primary);
+    }
 
-.label {
-    font-weight: 600;
-    color: #666;
-    font-size: 14px;
-}
+    .theatre-subtext {
+        font-size: 0.8rem;
+        color: var(--text-secondary);
+    }
 
-.value {
-    color: #333;
-    font-size: 14px;
-}
+    .id-cell {
+        display: flex;
+        flex-direction: column;
+        gap: 0.25rem;
+    }
 
-.code {
-    font-family: monospace;
-    font-size: 13px;
-    color: #666;
-}
+    .code-tag {
+        font-family: monospace;
+        font-size: 0.8rem;
+        color: var(--text-secondary);
+    }
 
-.amount {
-    font-weight: bold;
-    color: #2e7d32;
-    font-size: 16px;
-}
+    .sub-tag {
+        color: var(--accent-blue);
+    }
 
-.badge {
-    padding: 4px 12px;
-    border-radius: 20px;
-    font-size: 12px;
-    font-weight: bold;
-}
+    .date-cell {
+        display: flex;
+        flex-direction: column;
+        font-size: 0.85rem;
+        color: var(--text-primary);
+    }
 
-.badge-refunded {
-    background: #d1ecf1;
-    color: #0c5460;
-}
+    .time-muted {
+        font-size: 0.75rem;
+        color: var(--text-tertiary);
+    }
 
-.payment-actions {
-    display: flex;
-    gap: 10px;
-    padding: 20px;
-    border-top: 1px solid #eee;
-}
+    .amount-val {
+        font-size: 1.15rem;
+        font-weight: 800;
+        color: var(--accent-emerald);
+    }
 
-.btn {
-    flex: 1;
-    padding: 10px 20px;
-    border: none;
-    border-radius: 8px;
-    cursor: pointer;
-    text-decoration: none;
-    text-align: center;
-    font-weight: 600;
-    font-size: 14px;
-    transition: all 0.3s;
-}
+    .actions-cell {
+        display: flex;
+        gap: 0.5rem;
+    }
 
-.btn-primary {
-    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-    color: white;
-}
+    /* Empty State */
+    .empty-payments-card {
+        background: #ffffff;
+        border: 1px solid var(--border-subtle);
+        border-radius: var(--radius-xl);
+        padding: 5rem 2rem;
+        text-align: center;
+        box-shadow: var(--shadow-sm);
+        max-width: 600px;
+        margin: 2rem auto;
+    }
 
-.btn-primary:hover {
-    opacity: 0.9;
-}
+    .empty-icon {
+        font-size: 3.5rem;
+        margin-bottom: 1.25rem;
+    }
 
-.btn-secondary {
-    background: #6c757d;
-    color: white;
-}
+    .empty-payments-card h2 {
+        font-size: 1.75rem;
+        margin-bottom: 0.75rem;
+    }
 
-.btn-secondary:hover {
-    background: #5a6268;
-}
-
-.no-payments {
-    text-align: center;
-    padding: 60px 20px;
-    color: #666;
-}
-
-.no-payments-icon {
-    font-size: 64px;
-    margin-bottom: 20px;
-}
-
-.no-payments h2 {
-    margin-bottom: 10px;
-    color: #333;
-}
-
-.no-payments p {
-    margin-bottom: 25px;
-    font-size: 16px;
-}
+    .empty-payments-card p {
+        margin-bottom: 2rem;
+        font-size: 1rem;
+    }
 </style>
 {% endblock %}

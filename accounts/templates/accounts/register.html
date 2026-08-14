@@ -1,0 +1,160 @@
+{% extends "movies/base.html" %}
+
+{% block title %}Create Account - CineHub{% endblock %}
+
+{% block content %}
+<div class="auth-page-wrapper">
+    <div class="auth-card-container">
+        <div class="auth-header">
+            <span class="auth-brand-pill">🎬 CINEHUB MEMBERSHIP</span>
+            <h1 class="auth-title">Create Account</h1>
+            <p class="auth-subtitle">Join CineHub for seamless movie booking, seat selection, and exclusive offers.</p>
+        </div>
+
+        <form method="POST" action="{% url 'accounts:register' %}" class="auth-form-body">
+            {% csrf_token %}
+
+            <div class="form-row-2">
+                <div class="form-group">
+                    <label for="first_name" class="form-label">First Name</label>
+                    <input type="text" id="first_name" name="first_name" class="form-control" placeholder="Jane" autofocus>
+                </div>
+                <div class="form-group">
+                    <label for="last_name" class="form-label">Last Name</label>
+                    <input type="text" id="last_name" name="last_name" class="form-control" placeholder="Doe">
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="username" class="form-label">Username</label>
+                <input type="text" id="username" name="username" class="form-control" required placeholder="janedoe">
+            </div>
+
+            <div class="form-group">
+                <label for="email" class="form-label">Email Address</label>
+                <input type="email" id="email" name="email" class="form-control" required placeholder="jane.doe@example.com">
+            </div>
+
+            <div class="form-row-2">
+                <div class="form-group">
+                    <label for="password" class="form-label">Password</label>
+                    <input type="password" id="password" name="password" class="form-control" required placeholder="••••••••">
+                </div>
+                <div class="form-group">
+                    <label for="confirm_password" class="form-label">Confirm Password</label>
+                    <input type="password" id="confirm_password" name="confirm_password" class="form-control" required placeholder="••••••••">
+                </div>
+            </div>
+
+            <button type="submit" class="btn btn-primary btn-lg btn-auth-submit">
+                <span>Complete Registration</span>
+                <span>→</span>
+            </button>
+        </form>
+
+        <div class="auth-footer-bar">
+            <span>Already have an account?</span>
+            <a href="{% url 'accounts:login' %}" class="auth-switch-link">Sign In</a>
+        </div>
+    </div>
+</div>
+
+<style>
+    .auth-page-wrapper {
+        width: 100%;
+        min-height: 85vh;
+        background-color: var(--bg-canvas);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 4rem 1.5rem;
+    }
+
+    .auth-card-container {
+        width: 100%;
+        max-width: 520px;
+        background: #ffffff;
+        border: 1px solid var(--border-subtle);
+        border-radius: var(--radius-xl);
+        padding: 3rem 2.5rem;
+        box-shadow: var(--shadow-lg);
+        animation: fadeInUp 0.5s ease;
+    }
+
+    .auth-header {
+        text-align: center;
+        margin-bottom: 2rem;
+    }
+
+    .auth-brand-pill {
+        font-size: 0.75rem;
+        font-weight: 800;
+        letter-spacing: 0.1em;
+        color: var(--accent-gold);
+        display: inline-block;
+        margin-bottom: 0.5rem;
+    }
+
+    .auth-title {
+        font-size: 2rem;
+        font-weight: 800;
+        color: var(--text-primary);
+        letter-spacing: -0.03em;
+        margin-bottom: 0.5rem;
+    }
+
+    .auth-subtitle {
+        font-size: 0.95rem;
+        color: var(--text-secondary);
+        line-height: 1.5;
+    }
+
+    .auth-form-body {
+        display: flex;
+        flex-direction: column;
+        gap: 1.15rem;
+    }
+
+    .form-row-2 {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 1rem;
+    }
+
+    .btn-auth-submit {
+        width: 100%;
+        margin-top: 0.5rem;
+    }
+
+    .auth-footer-bar {
+        text-align: center;
+        padding-top: 1.75rem;
+        margin-top: 2rem;
+        border-top: 1px solid var(--border-subtle);
+        font-size: 0.925rem;
+        color: var(--text-secondary);
+        display: flex;
+        justify-content: center;
+        gap: 6px;
+    }
+
+    .auth-switch-link {
+        font-weight: 700;
+        color: var(--accent-blue);
+    }
+
+    .auth-switch-link:hover {
+        color: var(--accent-blue-hover);
+        text-decoration: underline;
+    }
+
+    @media (max-width: 600px) {
+        .form-row-2 {
+            grid-template-columns: 1fr;
+        }
+        .auth-card-container {
+            padding: 2rem 1.5rem;
+        }
+    }
+</style>
+{% endblock %}

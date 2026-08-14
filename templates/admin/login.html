@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+{% load i18n static %}
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="NONE,NOARCHIVE">
+    <title>Admin Sign In | CineHub Administration</title>
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Outfit:wght@600;700;800&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --adm-bg: #f8fafc;
+            --adm-surface: #ffffff;
+            --adm-border: #e2e8f0;
+            --adm-text-main: #0f172a;
+            --adm-text-muted: #64748b;
+            --adm-primary: #4f46e5;
+            --adm-primary-hover: #4338ca;
+            --adm-primary-light: #eef2ff;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background-color: var(--adm-bg);
+            color: var(--adm-text-main);
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 2rem 1rem;
+        }
+
+        .login-card-container {
+            width: 100%;
+            max-width: 440px;
+            background: #ffffff;
+            border: 1px solid var(--adm-border);
+            border-radius: 20px;
+            padding: 2.5rem;
+            box-shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.08), 0 8px 10px -6px rgba(15, 23, 42, 0.04);
+        }
+
+        .login-brand-header {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+        .brand-badge-box {
+            width: 50px;
+            height: 50px;
+            background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%);
+            border-radius: 14px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 26px;
+            margin-bottom: 1rem;
+            box-shadow: 0 6px 16px rgba(79, 70, 229, 0.3);
+        }
+
+        .login-title {
+            font-family: 'Outfit', sans-serif;
+            font-size: 1.75rem;
+            font-weight: 800;
+            color: var(--adm-text-main);
+            letter-spacing: -0.02em;
+            margin-bottom: 0.35rem;
+        }
+
+        .login-subtitle {
+            font-size: 0.875rem;
+            color: var(--adm-text-muted);
+        }
+
+        .alert-error-box {
+            background: #fef2f2;
+            border: 1px solid #fecaca;
+            color: #991b1b;
+            padding: 0.85rem 1rem;
+            border-radius: 10px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            margin-bottom: 1.5rem;
+        }
+
+        .login-form-body {
+            display: flex;
+            flex-direction: column;
+            gap: 1.25rem;
+        }
+
+        .form-group-item {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .form-group-item label {
+            font-size: 0.825rem;
+            font-weight: 700;
+            color: var(--adm-text-main);
+        }
+
+        .form-group-item input {
+            background: #ffffff;
+            border: 1px solid var(--adm-border);
+            border-radius: 10px;
+            padding: 10px 14px;
+            font-size: 0.925rem;
+            font-family: inherit;
+            color: var(--adm-text-main);
+            outline: none;
+            transition: all 0.2s ease;
+        }
+
+        .form-group-item input:focus {
+            border-color: var(--adm-primary);
+            box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.15);
+        }
+
+        .btn-login-submit {
+            background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%);
+            color: #ffffff;
+            border: none;
+            border-radius: 10px;
+            padding: 12px 20px;
+            font-weight: 700;
+            font-size: 0.95rem;
+            font-family: inherit;
+            cursor: pointer;
+            box-shadow: 0 4px 12px rgba(79, 70, 229, 0.25);
+            transition: all 0.2s ease;
+            margin-top: 0.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+        }
+
+        .btn-login-submit:hover {
+            opacity: 0.95;
+            transform: translateY(-1px);
+            box-shadow: 0 6px 18px rgba(79, 70, 229, 0.35);
+        }
+
+        .login-card-footer {
+            margin-top: 2rem;
+            padding-top: 1.5rem;
+            border-top: 1px solid var(--adm-border);
+            text-align: center;
+        }
+
+        .back-storefront-link {
+            font-size: 0.85rem;
+            font-weight: 700;
+            color: var(--adm-primary);
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .back-storefront-link:hover {
+            text-decoration: underline;
+        }
+    </style>
+</head>
+<body>
+
+<div class="login-card-container">
+    
+    <div class="login-brand-header">
+        <div class="brand-badge-box">🎬</div>
+        <h1 class="login-title">CineHub Admin</h1>
+        <p class="login-subtitle">Sign in to CineHub Management & Executive Portal</p>
+    </div>
+
+    {% if form.errors and not form.non_field_errors %}
+        <div class="alert-error-box">
+            Please enter a correct username and password for a staff account.
+        </div>
+    {% elif form.non_field_errors %}
+        <div class="alert-error-box">
+            {% for error in form.non_field_errors %}
+                {{ error }}
+            {% endfor %}
+        </div>
+    {% endif %}
+
+    <form action="{{ app_path }}" method="post" id="login-form" class="login-form-body">
+        {% csrf_token %}
+        
+        <div class="form-group-item">
+            <label for="id_username">Username</label>
+            <input type="text" name="username" autofocus autocapitalize="none" autocomplete="username" maxlength="150" required id="id_username" placeholder="Admin username">
+        </div>
+
+        <div class="form-group-item">
+            <label for="id_password">Password</label>
+            <input type="password" name="password" autocomplete="current-password" required id="id_password" placeholder="••••••••">
+            <input type="hidden" name="next" value="{{ next }}">
+        </div>
+
+        <button type="submit" class="btn-login-submit">
+            <span>Sign In to Admin</span>
+            <span>→</span>
+        </button>
+    </form>
+
+    <div class="login-card-footer">
+        <a href="/" class="back-storefront-link">
+            <span>← Return to CineHub Public Storefront</span>
+        </a>
+    </div>
+
+</div>
+
+</body>
+</html>

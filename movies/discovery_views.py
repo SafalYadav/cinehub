@@ -7,7 +7,6 @@ from django.core.paginator import Paginator, EmptyPage, PageNotAnInteger
 from .models import Movie, Genre, Language, Theater, Show
 
 
-@login_required
 def movie_discovery(request):
     """
     Movie discovery page with advanced search, filters, and sorting.
@@ -33,7 +32,7 @@ def movie_discovery(request):
     
     language_filter = request.GET.get('language')
     if language_filter:
-        movies = movies.filter(language__code=language)
+        movies = movies.filter(language__code=language_filter)
     
     city_filter = request.GET.get('city')
     if city_filter:
@@ -41,11 +40,14 @@ def movie_discovery(request):
     
     theatre_filter = request.GET.get('theatre')
     if theatre_filter:
-        movies = movies.filter(shows__screen__theater__name=theatre).distinct()
+        movies = movies.filter(shows__screen__theater__name=theatre_filter).distinct()
     
     rating_filter = request.GET.get('rating')
     if rating_filter:
-        movies = movies.filter(average_rating__gte=float(rating_filter))
+        try:
+            movies = movies.filter(average_rating__gte=float(rating_filter))
+        except (ValueError, TypeError):
+            pass
     
     # Date filter for show timing
     date_from = request.GET.get('date_from')

@@ -1,0 +1,166 @@
+{% extends "admin/base_site.html" %}
+{% load i18n static custom_filters %}
+
+{% block content %}
+{% get_admin_stats as stats %}
+
+<div class="dashboard-wrap" style="display: flex; flex-direction: column; gap: 28px;">
+
+    <!-- =========================================================
+         EXECUTIVE KPI METRICS CARDS
+    ========================================================= -->
+    <div class="kpi-cards-grid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 18px;">
+        
+        <!-- Total Revenue -->
+        <div class="kpi-card" style="background: #ffffff; border: 1px solid var(--adm-border); border-radius: var(--adm-radius-lg); padding: 20px; box-shadow: var(--adm-shadow-sm); display: flex; flex-direction: column; justify-content: space-between;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+                <span style="font-size: 0.75rem; font-weight: 800; color: var(--adm-text-muted); text-transform: uppercase; letter-spacing: 0.05em;">Gross Revenue</span>
+                <span style="width: 36px; height: 36px; border-radius: var(--adm-radius-md); background: #ecfdf5; color: #059669; display: flex; align-items: center; justify-content: center; font-size: 1.1rem;">💰</span>
+            </div>
+            <div>
+                <div style="font-size: 1.75rem; font-weight: 800; color: var(--adm-text-main); letter-spacing: -0.02em;">₹{{ stats.total_revenue|floatformat:2 }}</div>
+                <div style="font-size: 0.8rem; color: var(--adm-text-muted); margin-top: 4px;">From confirmed ticket sales</div>
+            </div>
+        </div>
+
+        <!-- Total Bookings -->
+        <div class="kpi-card" style="background: #ffffff; border: 1px solid var(--adm-border); border-radius: var(--adm-radius-lg); padding: 20px; box-shadow: var(--adm-shadow-sm); display: flex; flex-direction: column; justify-content: space-between;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+                <span style="font-size: 0.75rem; font-weight: 800; color: var(--adm-text-muted); text-transform: uppercase; letter-spacing: 0.05em;">Total Bookings</span>
+                <span style="width: 36px; height: 36px; border-radius: var(--adm-radius-md); background: #eef2ff; color: #4f46e5; display: flex; align-items: center; justify-content: center; font-size: 1.1rem;">🎟️</span>
+            </div>
+            <div>
+                <div style="font-size: 1.75rem; font-weight: 800; color: var(--adm-text-main); letter-spacing: -0.02em;">{{ stats.total_bookings }}</div>
+                <div style="font-size: 0.8rem; color: var(--adm-text-muted); margin-top: 4px;">{{ stats.total_seats_booked }} seats confirmed</div>
+            </div>
+        </div>
+
+        <!-- Total Movies -->
+        <div class="kpi-card" style="background: #ffffff; border: 1px solid var(--adm-border); border-radius: var(--adm-radius-lg); padding: 20px; box-shadow: var(--adm-shadow-sm); display: flex; flex-direction: column; justify-content: space-between;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+                <span style="font-size: 0.75rem; font-weight: 800; color: var(--adm-text-muted); text-transform: uppercase; letter-spacing: 0.05em;">Movies in Catalog</span>
+                <span style="width: 36px; height: 36px; border-radius: var(--adm-radius-md); background: #fdf4ff; color: #a855f7; display: flex; align-items: center; justify-content: center; font-size: 1.1rem;">🎬</span>
+            </div>
+            <div>
+                <div style="font-size: 1.75rem; font-weight: 800; color: var(--adm-text-main); letter-spacing: -0.02em;">{{ stats.total_movies }}</div>
+                <div style="font-size: 0.8rem; color: var(--adm-text-muted); margin-top: 4px;">{{ stats.active_shows }} active showtimes</div>
+            </div>
+        </div>
+
+        <!-- Registered Users -->
+        <div class="kpi-card" style="background: #ffffff; border: 1px solid var(--adm-border); border-radius: var(--adm-radius-lg); padding: 20px; box-shadow: var(--adm-shadow-sm); display: flex; flex-direction: column; justify-content: space-between;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+                <span style="font-size: 0.75rem; font-weight: 800; color: var(--adm-text-muted); text-transform: uppercase; letter-spacing: 0.05em;">Total Users</span>
+                <span style="width: 36px; height: 36px; border-radius: var(--adm-radius-md); background: #f0fdf4; color: #16a34a; display: flex; align-items: center; justify-content: center; font-size: 1.1rem;">👥</span>
+            </div>
+            <div>
+                <div style="font-size: 1.75rem; font-weight: 800; color: var(--adm-text-main); letter-spacing: -0.02em;">{{ stats.total_users }}</div>
+                <div style="font-size: 0.8rem; color: var(--adm-text-muted); margin-top: 4px;">Customer & staff accounts</div>
+            </div>
+        </div>
+
+        <!-- Theatres & Screens -->
+        <div class="kpi-card" style="background: #ffffff; border: 1px solid var(--adm-border); border-radius: var(--adm-radius-lg); padding: 20px; box-shadow: var(--adm-shadow-sm); display: flex; flex-direction: column; justify-content: space-between;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+                <span style="font-size: 0.75rem; font-weight: 800; color: var(--adm-text-muted); text-transform: uppercase; letter-spacing: 0.05em;">Venues & Seats</span>
+                <span style="width: 36px; height: 36px; border-radius: var(--adm-radius-md); background: #fff7ed; color: #ea580c; display: flex; align-items: center; justify-content: center; font-size: 1.1rem;">🏢</span>
+            </div>
+            <div>
+                <div style="font-size: 1.75rem; font-weight: 800; color: var(--adm-text-main); letter-spacing: -0.02em;">{{ stats.total_theaters }} <span style="font-size: 1rem; color: var(--adm-text-muted); font-weight: 600;">/ {{ stats.total_screens }} screens</span></div>
+                <div style="font-size: 0.8rem; color: var(--adm-text-muted); margin-top: 4px;">{{ stats.total_seats }} total auditorium seats</div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- =========================================================
+         QUICK ACTIONS & EXECUTIVE BANNER
+    ========================================================= -->
+    <div style="background: #ffffff; border: 1px solid var(--adm-border); border-radius: var(--adm-radius-lg); padding: 24px; box-shadow: var(--adm-shadow-sm); display: flex; align-items: center; justify-content: space-between; gap: 20px; flex-wrap: wrap;">
+        <div>
+            <div style="font-size: 0.75rem; font-weight: 800; color: var(--adm-primary); letter-spacing: 0.08em; text-transform: uppercase; margin-bottom: 4px;">
+                CINEHUB INTELLIGENCE SUITE
+            </div>
+            <h2 style="font-size: 1.35rem; font-weight: 800; color: var(--adm-text-main); margin-bottom: 4px;">
+                Business Analytics & Operational Reports
+            </h2>
+            <p style="color: var(--adm-text-muted); font-size: 0.875rem; margin: 0;">
+                Live revenue trends, peak booking hours, theater occupancy rates, and sales CSV exports.
+            </p>
+        </div>
+
+        <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+            <a href="{% url 'analytics_dashboard' %}" class="button default" style="padding: 10px 20px; font-weight: 700;">
+                <span>📈 Open Analytics Dashboard</span>
+                <span>→</span>
+            </a>
+            <a href="/admin/movies/movie/add/" class="button" style="background: #ffffff !important; border: 1px solid var(--adm-border) !important; color: var(--adm-text-main) !important;">
+                <span>+ Add Movie</span>
+            </a>
+            <a href="/admin/movies/show/add/" class="button" style="background: #ffffff !important; border: 1px solid var(--adm-border) !important; color: var(--adm-text-main) !important;">
+                <span>+ Schedule Show</span>
+            </a>
+        </div>
+    </div>
+
+    <!-- =========================================================
+         APP & MODEL MANAGEMENT LIST
+    ========================================================= -->
+    <div class="models-section">
+        <h2 style="font-size: 1.15rem; font-weight: 800; color: var(--adm-text-main); margin-bottom: 16px;">
+            🗂️ Data Management & Administration
+        </h2>
+
+        {% if app_list %}
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(360px, 1fr)); gap: 20px;">
+            {% for app in app_list %}
+                <div class="app-card" style="background: #ffffff; border: 1px solid var(--adm-border); border-radius: var(--adm-radius-lg); overflow: hidden; box-shadow: var(--adm-shadow-sm);">
+                    <div style="background: #f8fafc; border-bottom: 1px solid var(--adm-border); padding: 14px 20px; display: flex; justify-content: space-between; align-items: center;">
+                        <a href="{{ app.app_url }}" style="font-size: 1rem; font-weight: 800; color: var(--adm-text-main); text-decoration: none;">
+                            {{ app.name }}
+                        </a>
+                        <span style="font-size: 0.75rem; font-weight: 700; color: var(--adm-text-light); text-transform: uppercase;">
+                            {{ app.models|length }} Models
+                        </span>
+                    </div>
+
+                    <table style="width: 100%; border-collapse: collapse;">
+                        <tbody>
+                        {% for model in app.models %}
+                            <tr style="border-bottom: 1px solid #f1f5f9;">
+                                <td style="padding: 12px 20px; font-weight: 600;">
+                                    {% if model.admin_url %}
+                                        <a href="{{ model.admin_url }}" style="color: var(--adm-text-main); text-decoration: none; display: flex; align-items: center; gap: 8px;">
+                                            <span style="font-size: 1rem;">📁</span>
+                                            <span>{{ model.name }}</span>
+                                        </a>
+                                    {% else %}
+                                        <span>{{ model.name }}</span>
+                                    {% endif %}
+                                </td>
+                                <td style="padding: 12px 20px; text-align: right; white-space: nowrap;">
+                                    {% if model.add_url %}
+                                        <a href="{{ model.add_url }}" style="display: inline-block; padding: 4px 10px; border-radius: var(--adm-radius-sm); background: var(--adm-surface-alt); color: var(--adm-primary); font-size: 0.8rem; font-weight: 700; text-decoration: none; margin-right: 6px;">
+                                            + Add
+                                        </a>
+                                    {% endif %}
+                                    {% if model.admin_url %}
+                                        <a href="{{ model.admin_url }}" style="display: inline-block; padding: 4px 10px; border-radius: var(--adm-radius-sm); background: var(--adm-primary-light); color: var(--adm-primary); font-size: 0.8rem; font-weight: 700; text-decoration: none;">
+                                            Manage →
+                                        </a>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                        {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% endfor %}
+            </div>
+        {% else %}
+            <p style="color: var(--adm-text-muted);">No applications available.</p>
+        {% endif %}
+    </div>
+
+</div>
+{% endblock %}

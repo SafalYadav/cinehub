@@ -1,14 +1,16 @@
 import secrets
 from datetime import timedelta
-
 from django.conf import settings
 from django.db import models
 from django.db.models import Q
 from django.utils import timezone
 from django.utils.text import slugify
 
+
 def reservation_expiry():
     return timezone.now() + timedelta(minutes=2)
+
+
 class Genre(models.Model):
     name = models.CharField(max_length=100, unique=True)
     slug = models.SlugField(blank=True, unique=True)
@@ -41,7 +43,6 @@ class CastMember(models.Model):
 
 
 class Movie(models.Model):
-
     AGE_CHOICES = [
         ("U", "U"),
         ("U/A", "U/A"),
@@ -50,44 +51,32 @@ class Movie(models.Model):
 
     title = models.CharField(max_length=255)
     slug = models.SlugField(blank=True, unique=True)
-
     genres = models.ManyToManyField(Genre)
-
     language = models.ForeignKey(
         Language,
         on_delete=models.CASCADE
     )
-
     cast = models.ManyToManyField(
         CastMember,
         blank=True
     )
-
     description = models.TextField()
-
     duration = models.PositiveIntegerField(
         help_text="Duration in minutes"
     )
-
     release_date = models.DateField()
-
     age_certification = models.CharField(
         max_length=10,
         choices=AGE_CHOICES
     )
-
     trailer_url = models.URLField()
-
     average_rating = models.DecimalField(
         max_digits=3,
         decimal_places=1,
         default=0
     )
-
     is_trending = models.BooleanField(default=False)
-
     created_at = models.DateTimeField(auto_now_add=True)
-
     updated_at = models.DateTimeField(auto_now=True)
 
     def save(self, *args, **kwargs):
@@ -100,17 +89,14 @@ class Movie(models.Model):
 
 
 class MoviePoster(models.Model):
-
     movie = models.ForeignKey(
         Movie,
         on_delete=models.CASCADE,
         related_name="posters"
     )
-
     image = models.ImageField(
         upload_to="movies/"
     )
-
     is_primary = models.BooleanField(default=False)
 
     def __str__(self):
@@ -120,29 +106,27 @@ class MoviePoster(models.Model):
 # ---------------------------
 # THEATER
 # ---------------------------
-
 class Theater(models.Model):
-
     name = models.CharField(max_length=200)
-
     location = models.CharField(max_length=255)
 
     def __str__(self):
         return self.name
 
 
+Theatre = Theater
+
+
+
 # ---------------------------
 # SCREEN
 # ---------------------------
-
 class Screen(models.Model):
-
     theater = models.ForeignKey(
         Theater,
         on_delete=models.CASCADE,
         related_name="screens"
     )
-
     name = models.CharField(max_length=100)
 
     def __str__(self):
@@ -152,23 +136,18 @@ class Screen(models.Model):
 # ---------------------------
 # SHOW
 # ---------------------------
-
 class Show(models.Model):
-
     movie = models.ForeignKey(
         Movie,
         on_delete=models.CASCADE,
         related_name="shows"
     )
-
     screen = models.ForeignKey(
         Screen,
         on_delete=models.CASCADE,
         related_name="shows"
     )
-
     show_datetime = models.DateTimeField()
-
     price = models.DecimalField(
         max_digits=8,
         decimal_places=2
@@ -181,24 +160,19 @@ class Show(models.Model):
 # ---------------------------
 # SEAT
 # ---------------------------
-
 class Seat(models.Model):
-
     screen = models.ForeignKey(
         Screen,
         on_delete=models.CASCADE,
         related_name="seats"
     )
-
     row = models.CharField(
         max_length=5
     )
-
     number = models.PositiveIntegerField()
 
     class Meta:
         ordering = ["row", "number"]
-
         unique_together = (
             "screen",
             "row",
@@ -208,18 +182,16 @@ class Seat(models.Model):
     def __str__(self):
         return f"{self.row}{self.number}"
 
-    # ---------------------------
+
+# ---------------------------
 # RESERVATION
 # ---------------------------
-
 class Reservation(models.Model):
-
     STATUS_CHOICES = [
         ("RESERVED", "Reserved"),
         ("BOOKED", "Booked"),
         ("CANCELLED", "Cancelled"),
     ]
-
     PAYMENT_CHOICES = [
         ("PENDING", "Pending"),
         ("PAID", "Paid"),
@@ -231,33 +203,27 @@ class Reservation(models.Model):
         on_delete=models.CASCADE,
         related_name="reservations"
     )
-
     show = models.ForeignKey(
         Show,
         on_delete=models.CASCADE,
         related_name="reservations"
     )
-
     status = models.CharField(
         max_length=20,
         choices=STATUS_CHOICES,
         default="RESERVED"
     )
-
     payment_status = models.CharField(
         max_length=20,
         choices=PAYMENT_CHOICES,
         default="PENDING"
     )
-
     reserved_until = models.DateTimeField(
         default=reservation_expiry
     )
-
     created_at = models.DateTimeField(
         auto_now_add=True
     )
-
     updated_at = models.DateTimeField(
         auto_now=True
     )
@@ -275,18 +241,16 @@ class Reservation(models.Model):
     def __str__(self):
         return f"{self.user.username} | {self.show}"
 
-    # ---------------------------
+
+# ---------------------------
 # RESERVATION SEAT
 # ---------------------------
-
 class ReservationSeat(models.Model):
-
     reservation = models.ForeignKey(
         Reservation,
         on_delete=models.CASCADE,
         related_name="reserved_seats"
     )
-
     seat = models.ForeignKey(
         Seat,
         on_delete=models.CASCADE,
@@ -303,9 +267,7 @@ class ReservationSeat(models.Model):
 # ---------------------------
 # PAYMENT MODELS
 # ---------------------------
-
 class Payment(models.Model):
-    
     STATUS_CHOICES = [
         ("CREATED", "Created"),
         ("PENDING", "Pending"),
@@ -320,19 +282,16 @@ class Payment(models.Model):
         on_delete=models.CASCADE,
         related_name="payments"
     )
-
     reservation = models.ForeignKey(
         Reservation,
         on_delete=models.CASCADE,
         related_name="payments"
     )
-
     gateway_order_id = models.CharField(
         max_length=100,
         unique=True,
         db_index=True
     )
-
     gateway_payment_id = models.CharField(
         max_length=100,
         unique=True,
@@ -340,7 +299,6 @@ class Payment(models.Model):
         blank=True,
         db_index=True
     )
-
     transaction_id = models.CharField(
         max_length=100,
         unique=True,
@@ -348,42 +306,34 @@ class Payment(models.Model):
         blank=True,
         db_index=True
     )
-
     status = models.CharField(
         max_length=20,
         choices=STATUS_CHOICES,
         default="CREATED"
     )
-
     amount = models.DecimalField(
         max_digits=10,
         decimal_places=2
     )
-
     currency = models.CharField(
         max_length=3,
         default="INR"
     )
-
     gateway_response = models.JSONField(
         null=True,
         blank=True
     )
-
     webhook_received = models.BooleanField(
         default=False
     )
-
     webhook_received_at = models.DateTimeField(
         null=True,
         blank=True
     )
-
     created_at = models.DateTimeField(
         auto_now_add=True,
         db_index=True
     )
-
     updated_at = models.DateTimeField(
         auto_now=True
     )
@@ -401,7 +351,6 @@ class Payment(models.Model):
 
 
 class PaymentTransaction(models.Model):
-    
     TRANSACTION_TYPE_CHOICES = [
         ("ORDER_CREATED", "Order Created"),
         ("PAYMENT_INITIATED", "Payment Initiated"),
@@ -418,39 +367,32 @@ class PaymentTransaction(models.Model):
         on_delete=models.CASCADE,
         related_name="transactions"
     )
-
     transaction_type = models.CharField(
         max_length=30,
         choices=TRANSACTION_TYPE_CHOICES
     )
-
     gateway_transaction_id = models.CharField(
         max_length=100,
         null=True,
         blank=True
     )
-
     amount = models.DecimalField(
         max_digits=10,
         decimal_places=2,
         null=True,
         blank=True
     )
-
     status = models.CharField(
         max_length=20
     )
-
     request_data = models.JSONField(
         null=True,
         blank=True
     )
-
     response_data = models.JSONField(
         null=True,
         blank=True
     )
-
     created_at = models.DateTimeField(
         auto_now_add=True
     )
@@ -469,9 +411,7 @@ class PaymentTransaction(models.Model):
 # ---------------------------
 # BOOKING MODELS
 # ---------------------------
-
 class Booking(models.Model):
-    
     STATUS_CHOICES = [
         ("PENDING", "Pending"),
         ("CONFIRMED", "Confirmed"),
@@ -479,42 +419,43 @@ class Booking(models.Model):
         ("FAILED", "Failed"),
     ]
 
+    EMAIL_STATUS_CHOICES = [
+        ("PENDING", "Pending"),
+        ("SENT", "Sent"),
+        ("FAILED", "Failed"),
+        ("RETRYING", "Retrying"),
+    ]
+
     booking_id = models.CharField(
         max_length=20,
         unique=True,
         db_index=True
     )
-
     user = models.ForeignKey(
         settings.AUTH_USER_MODEL,
         on_delete=models.CASCADE,
         related_name="bookings"
     )
-
     movie = models.ForeignKey(
         Movie,
         on_delete=models.CASCADE,
         related_name="bookings"
     )
-
     theatre = models.ForeignKey(
         Theater,
         on_delete=models.CASCADE,
         related_name="bookings"
     )
-
     screen = models.ForeignKey(
         Screen,
         on_delete=models.CASCADE,
         related_name="bookings"
     )
-
     show = models.ForeignKey(
         Show,
         on_delete=models.CASCADE,
         related_name="bookings"
     )
-
     reservation = models.OneToOneField(
         Reservation,
         on_delete=models.CASCADE,
@@ -522,7 +463,6 @@ class Booking(models.Model):
         null=True,
         blank=True
     )
-
     payment = models.OneToOneField(
         Payment,
         on_delete=models.CASCADE,
@@ -530,27 +470,49 @@ class Booking(models.Model):
         null=True,
         blank=True
     )
-
     status = models.CharField(
         max_length=20,
         choices=STATUS_CHOICES,
         default="PENDING"
     )
-
     total_amount = models.DecimalField(
         max_digits=10,
         decimal_places=2
     )
-
     seat_count = models.PositiveIntegerField(
         default=0
     )
-
+    ticket_generated = models.BooleanField(
+        default=False
+    )
+    ticket_generated_at = models.DateTimeField(
+        null=True,
+        blank=True
+    )
+    ticket_path = models.CharField(
+        max_length=255,
+        null=True,
+        blank=True
+    )
+    email_sent = models.BooleanField(
+        default=False
+    )
+    email_sent_at = models.DateTimeField(
+        null=True,
+        blank=True
+    )
+    email_status = models.CharField(
+        max_length=20,
+        choices=EMAIL_STATUS_CHOICES,
+        default="PENDING"
+    )
+    email_retry_count = models.PositiveIntegerField(
+        default=0
+    )
     created_at = models.DateTimeField(
         auto_now_add=True,
         db_index=True
     )
-
     updated_at = models.DateTimeField(
         auto_now=True
     )
@@ -571,19 +533,16 @@ class Booking(models.Model):
 
 
 class BookingSeat(models.Model):
-    
     booking = models.ForeignKey(
         Booking,
         on_delete=models.CASCADE,
         related_name="booking_seats"
     )
-
     seat = models.ForeignKey(
         Seat,
         on_delete=models.CASCADE,
         related_name="booking_seats"
     )
-
     price = models.DecimalField(
         max_digits=8,
         decimal_places=2

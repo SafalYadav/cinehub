@@ -1,252 +1,334 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="UTF-8">
-<title>Payment</title>
+{% extends "movies/base.html" %}
 
-<style>
+{% block title %}Checkout & Payment - {{ reservation.show.movie.title }} | CineHub{% endblock %}
 
-body{
-    background:#111827;
-    color:white;
-    font-family:Arial,Helvetica,sans-serif;
-    display:flex;
-    justify-content:center;
-    align-items:center;
-    height:100vh;
-    margin:0;
-}
+{% block content %}
+<div class="checkout-page-wrapper">
+    <div class="checkout-container">
+        <!-- Top Checkout Header -->
+        <div class="checkout-header-bar">
+            <div>
+                <span class="checkout-step-badge">STEP 2 OF 2 • SECURE PAYMENT</span>
+                <h1 class="checkout-main-title">Complete Your Booking</h1>
+            </div>
+            <!-- Countdown Timer -->
+            <div class="timer-pill" id="timerBox">
+                <span class="timer-icon">⏱️</span>
+                <div class="timer-text-wrap">
+                    <span class="timer-label">Seats Reserved For:</span>
+                    <span class="timer-clock" id="countdown">15:00</span>
+                </div>
+            </div>
+        </div>
 
-.card{
-    width:500px;
-    background:#1f2937;
-    padding:40px;
-    border-radius:16px;
-    text-align:center;
-    box-shadow:0 10px 30px rgba(0,0,0,.4);
-}
+        <div class="checkout-grid">
+            <!-- Left Column: Order & Booking Summary -->
+            <aside class="summary-col">
+                <div class="summary-card">
+                    <h2 class="summary-card-title">Booking Summary</h2>
 
-h1{
-    margin-bottom:20px;
-}
+                    <div class="summary-movie-snippet">
+                        <div class="snippet-poster">
+                            {% if reservation.show.movie.posters.exists %}
+                                <img src="{{ reservation.show.movie.posters.first.image.url }}" alt="{{ reservation.show.movie.title }}">
+                            {% else %}
+                                <div class="snippet-poster-empty">🎬</div>
+                            {% endif %}
+                        </div>
+                        <div class="snippet-info">
+                            <h3 class="snippet-title">{{ reservation.show.movie.title }}</h3>
+                            <div class="snippet-meta">
+                                <span>🗣 {{ reservation.show.movie.language.name }}</span>
+                                <span>•</span>
+                                <span>⏱ {{ reservation.show.movie.duration }} mins</span>
+                            </div>
+                            <span class="badge badge-rating">⭐ {{ reservation.show.movie.average_rating }}</span>
+                        </div>
+                    </div>
 
-#timer{
-    font-size:48px;
-    font-weight:bold;
-    color:#22c55e;
-    margin:25px 0;
-}
+                    <div class="summary-details-list">
+                        <div class="summary-row">
+                            <span class="row-label">🏢 Theatre</span>
+                            <span class="row-value">{{ reservation.show.screen.theater.name }}</span>
+                        </div>
+                        <div class="summary-row">
+                            <span class="row-label">📍 Location</span>
+                            <span class="row-value">{{ reservation.show.screen.theater.location }}</span>
+                        </div>
+                        <div class="summary-row">
+                            <span class="row-label">🖥 Screen</span>
+                            <span class="row-value">{{ reservation.show.screen.name }}</span>
+                        </div>
+                        <div class="summary-row">
+                            <span class="row-label">📅 Date & Time</span>
+                            <span class="row-value">{{ reservation.show.show_datetime|date:"M d, Y" }} at {{ reservation.show.show_datetime|time:"g:i A" }}</span>
+                        </div>
+                        <div class="summary-row">
+                            <span class="row-label">💺 Reserved Seats</span>
+                            <span class="row-value highlight-seats">
+                                {% for r_seat in reservation.reserved_seats.all %}
+                                    <span class="seat-tag">{{ r_seat.seat.row }}{{ r_seat.seat.number }}</span>
+                                {% endfor %}
+                            </span>
+                        </div>
+                    </div>
 
-.warning{
-    color:#fbbf24;
-    margin:20px 0;
-}
+                    <div class="pricing-ledger">
+                        <div class="price-line">
+                            <span>Ticket Subtotal ({{ reservation.reserved_seats.count }} Seats)</span>
+                            <span>₹{{ total_amount }}</span>
+                        </div>
+                        <div class="price-line">
+                            <span>Convenience Fee & Taxes</span>
+                            <span class="free-text">FREE</span>
+                        </div>
+                        <div class="total-line">
+                            <span>Grand Total</span>
+                            <span class="total-amount">₹{{ total_amount }}</span>
+                        </div>
+                    </div>
 
-.info{
-    color:#60a5fa;
-    margin:10px 0;
-}
+                    <div class="trust-badge-row">
+                        <div class="trust-badge">
+                            <span>🔒 256-Bit SSL Encryption</span>
+                        </div>
+                        <div class="trust-badge">
+                            <span>⚡ Instant E-Ticket Delivery</span>
+                        </div>
+                    </div>
+                </div>
+            </aside>
 
-.btn{
-    display:inline-block;
-    padding:14px 30px;
-    border-radius:10px;
-    background:#2563eb;
-    color:white;
-    text-decoration:none;
-    margin-top:20px;
-    cursor:pointer;
-    border:none;
-    font-size:16px;
-}
+            <!-- Right Column: Payment Interface -->
+            <main class="payment-col">
+                <div class="payment-card">
+                    <h2 class="payment-card-title">Select Payment Method</h2>
 
-.btn:hover{
-    background:#1d4ed8;
-}
+                    <!-- Payment Method Selector Tabs -->
+                    <div class="payment-tabs" role="tablist">
+                        <button type="button" class="tab-btn active" onclick="selectPaymentMethod('card')" id="tab-card">
+                            <span class="tab-icon">💳</span>
+                            <span class="tab-title">Card</span>
+                            <span class="tab-sub">Credit / Debit</span>
+                        </button>
+                        <button type="button" class="tab-btn" onclick="selectPaymentMethod('upi')" id="tab-upi">
+                            <span class="tab-icon">📱</span>
+                            <span class="tab-title">UPI</span>
+                            <span class="tab-sub">GPay, PhonePe</span>
+                        </button>
+                        <button type="button" class="tab-btn" onclick="selectPaymentMethod('netbanking')" id="tab-netbanking">
+                            <span class="tab-icon">🏦</span>
+                            <span class="tab-title">Net Banking</span>
+                            <span class="tab-sub">All Indian Banks</span>
+                        </button>
+                    </div>
 
-.btn:disabled{
-    background:#6b7280;
-    cursor:not-allowed;
-}
+                    <!-- Payment Forms Container -->
+                    <div class="forms-wrapper">
+                        <!-- Card Form -->
+                        <div id="method-card" class="payment-form-section active">
+                            <div class="form-group">
+                                <label class="form-label">Cardholder Name</label>
+                                <input type="text" id="cardName" class="form-control" placeholder="Name as printed on card" value="{{ user.get_full_name|default:user.username }}">
+                            </div>
 
-.btn-secondary{
-    background:#4b5563;
-}
+                            <div class="form-group">
+                                <label class="form-label">Card Number</label>
+                                <div class="input-with-icon">
+                                    <input type="text" id="cardNumber" class="form-control" placeholder="4532 •••• •••• 8892" maxlength="19" value="4532 8190 2341 8892">
+                                    <span class="input-icon">💳</span>
+                                </div>
+                            </div>
 
-.btn-secondary:hover{
-    background:#374151;
-}
+                            <div class="form-row-2">
+                                <div class="form-group">
+                                    <label class="form-label">Expiry Date</label>
+                                    <input type="text" id="cardExpiry" class="form-control" placeholder="MM/YY" maxlength="5" value="12/28">
+                                </div>
+                                <div class="form-group">
+                                    <label class="form-label">CVV / CVC</label>
+                                    <input type="password" id="cardCvv" class="form-control" placeholder="•••" maxlength="4" value="882">
+                                </div>
+                            </div>
+                        </div>
 
-.payment-buttons{
-    display:flex;
-    gap:10px;
-    justify-content:center;
-    margin-top:20px;
-}
+                        <!-- UPI Form -->
+                        <div id="method-upi" class="payment-form-section">
+                            <div class="form-group">
+                                <label class="form-label">UPI ID / VPA</label>
+                                <div class="input-with-icon">
+                                    <input type="text" id="upiId" class="form-control" placeholder="username@okaxis or mobile@upi" value="cinehub.user@okhdfcbank">
+                                    <span class="input-icon">⚡</span>
+                                </div>
+                                <p class="input-hint">A payment request will be sent to your UPI app for authorization.</p>
+                            </div>
 
-#loading{
-    display:none;
-    margin-top:20px;
-}
+                            <div class="upi-apps-row">
+                                <span class="upi-app-pill">Google Pay</span>
+                                <span class="upi-app-pill">PhonePe</span>
+                                <span class="upi-app-pill">Paytm</span>
+                                <span class="upi-app-pill">BHIM</span>
+                            </div>
+                        </div>
 
-</style>
+                        <!-- Net Banking Form -->
+                        <div id="method-netbanking" class="payment-form-section">
+                            <div class="form-group">
+                                <label class="form-label">Select Your Bank</label>
+                                <select id="bankSelect" class="form-control select">
+                                    <option value="HDFC">HDFC Bank</option>
+                                    <option value="ICICI">ICICI Bank</option>
+                                    <option value="SBI">State Bank of India</option>
+                                    <option value="AXIS">Axis Bank</option>
+                                    <option value="KOTAK">Kotak Mahindra Bank</option>
+                                    <option value="OTHER">Other National & Private Banks</option>
+                                </select>
+                            </div>
+                            <p class="input-hint">You will be securely redirected to your bank's portal to complete the transaction.</p>
+                        </div>
+                    </div>
 
-</head>
-<body>
+                    <!-- Payment Status Notification Area -->
+                    <div id="paymentStatus" class="payment-status-box" style="display: none;"></div>
 
-<div class="card">
+                    <!-- Action Buttons -->
+                    <div class="checkout-actions">
+                        <button type="button" id="payButton" class="btn btn-gold btn-lg btn-pay" onclick="processPayment()">
+                            <span id="payBtnText">Pay ₹{{ total_amount }} Securely</span>
+                            <span id="payBtnSpinner" style="display: none;">Processing...</span>
+                        </button>
 
-<h1>💳 Payment Gateway</h1>
-
-<p class="warning">
-Your seats are temporarily reserved for 2 minutes.
-</p>
-
-<div id="timer">02:00</div>
-
-<p>
-<strong>Movie:</strong> {{ reservation.show.movie.title }}
-</p>
-
-<p>
-Seat Numbers:
-{% for seat in reservation.reserved_seats.all %}
-<strong>{{ seat.seat }}</strong>{% if not forloop.last %}, {% endif %}
-{% endfor %}
-</p>
-
-<p class="info">
-Total Amount: ₹{{ reservation.show.price|floatformat:2 }}
-</p>
-
-<div id="loading">Processing payment...</div>
-
-<div class="payment-buttons">
-    <button class="btn" id="payBtn" onclick="processPayment()">
-        Pay Now
-    </button>
-    <button class="btn btn-secondary" onclick="cancelPayment()">
-        Cancel
-    </button>
-</div>
-
-<p style="margin-top:20px; font-size:12px; color:#9ca3af;">
-    (This is a mock payment gateway for testing)
-</p>
-
+                        <div class="cancel-link-wrap">
+                            <button type="button" class="btn btn-outline btn-sm btn-cancel-booking" onclick="cancelReservation()">
+                                Cancel Booking & Release Seats
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
 </div>
 
 <script>
+const reservationId = "{{ reservation.id }}";
+const totalAmount = "{{ total_amount }}";
+let paymentInProgress = false;
 
-let seconds = 120;
-let paymentId = null;
-let orderId = null;
+// 15-Minute Countdown Timer
+let timeLeft = 15 * 60;
+const countdownEl = document.getElementById('countdown');
 
-const timer = document.getElementById("timer");
-const payBtn = document.getElementById("payBtn");
-const loading = document.getElementById("loading");
+const timerInterval = setInterval(function() {
+    timeLeft--;
+    if (timeLeft <= 0) {
+        clearInterval(timerInterval);
+        alert('Your seat reservation has expired. Please select your seats again.');
+        window.location.href = "{% url 'cancel_booking' reservation.id %}";
+        return;
+    }
+    const mins = Math.floor(timeLeft / 60);
+    const secs = timeLeft % 60;
+    if (countdownEl) {
+        countdownEl.textContent = `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
+    }
+}, 1000);
 
-const interval = setInterval(function(){
+// Payment Method Tab Switcher
+function selectPaymentMethod(method) {
+    document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+    document.querySelectorAll('.payment-form-section').forEach(sec => sec.classList.remove('active'));
 
-    let m = Math.floor(seconds/60);
-    let s = seconds%60;
+    const activeTab = document.getElementById(`tab-${method}`);
+    const activeForm = document.getElementById(`method-${method}`);
 
-    timer.innerHTML =
-        String(m).padStart(2,"0")
-        + ":"
-        + String(s).padStart(2,"0");
+    if (activeTab) activeTab.classList.add('active');
+    if (activeForm) activeForm.classList.add('active');
+}
 
-    seconds--;
+// Payment Processor Flow
+async function processPayment() {
+    if (paymentInProgress) return;
+    paymentInProgress = true;
 
-    if(seconds < 0){
+    const payBtn = document.getElementById('payButton');
+    const payBtnText = document.getElementById('payBtnText');
+    const payBtnSpinner = document.getElementById('payBtnSpinner');
+    const statusBox = document.getElementById('paymentStatus');
 
-        clearInterval(interval);
-        window.location.href = "{% url 'seat_selection' reservation.show.id %}";
+    payBtn.disabled = true;
+    payBtnText.style.display = 'none';
+    payBtnSpinner.style.display = 'inline-block';
 
+    if (statusBox) {
+        statusBox.style.display = 'block';
+        statusBox.className = 'payment-status-box status-processing';
+        statusBox.innerHTML = '<span>⏳ Initializing secure payment session...</span>';
     }
 
-},1000);
-
-async function createPaymentOrder() {
     try {
-        const response = await fetch('/api/payment/create-order/', {
+        // Step 1: Create Payment Order
+        const orderRes = await fetch("{% url 'create_payment_order' %}", {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json',
                 'X-CSRFToken': getCookie('csrftoken')
             },
-            body: JSON.stringify({
-                reservation_id: {{ reservation.id }}
-            })
+            body: JSON.stringify({ reservation_id: reservationId })
         });
 
-        const data = await response.json();
-        
-        if (data.success) {
-            orderId = data.order_id;
-            paymentId = data.payment_id;
-            return true;
-        } else {
-            alert('Error creating payment order: ' + data.error);
-            return false;
+        const orderData = await orderRes.json();
+
+        if (!orderRes.ok || !orderData.success) {
+            throw new Error(orderData.error || 'Failed to create payment order.');
         }
-    } catch (error) {
-        console.error('Error:', error);
-        alert('Error creating payment order');
-        return false;
-    }
-}
 
-async function processPayment() {
-    payBtn.disabled = true;
-    loading.style.display = 'block';
+        if (statusBox) {
+            statusBox.innerHTML = '<span>💳 Authorizing payment with gateway...</span>';
+        }
 
-    // Create payment order first
-    const orderCreated = await createPaymentOrder();
-    
-    if (!orderCreated) {
+        // Step 2: Simulate Payment Success via Gateway
+        const simRes = await fetch("{% url 'simulate_payment_success' %}", {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRFToken': getCookie('csrftoken')
+            },
+            body: JSON.stringify({ payment_id: orderData.payment_id })
+        });
+
+        const simData = await simRes.json();
+
+        if (!simRes.ok || !simData.success) {
+            throw new Error(simData.error || 'Payment gateway simulation failed.');
+        }
+
+        if (statusBox) {
+            statusBox.className = 'payment-status-box status-success';
+            statusBox.innerHTML = '<span>✅ Payment successful! Generating e-tickets...</span>';
+        }
+
+        // Step 3: Redirect to payment success endpoint
+        setTimeout(() => {
+            window.location.href = `/payment/success/${reservationId}/`;
+        }, 800);
+
+    } catch (err) {
+        console.error('Payment Error:', err);
+        if (statusBox) {
+            statusBox.className = 'payment-status-box status-error';
+            statusBox.innerHTML = `<span>❌ Payment Failed: ${err.message}</span>`;
+        }
         payBtn.disabled = false;
-        loading.style.display = 'none';
-        return;
+        payBtnText.style.display = 'inline-block';
+        payBtnSpinner.style.display = 'none';
+        paymentInProgress = false;
     }
-
-    // Simulate payment processing
-    setTimeout(async () => {
-        try {
-            // Call the simulation endpoint to trigger webhook
-            const response = await fetch('/api/simulate/payment-success/', {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                    'X-CSRFToken': getCookie('csrftoken')
-                },
-                body: JSON.stringify({
-                    payment_id: paymentId
-                })
-            });
-
-            const data = await response.json();
-            
-            if (data.success) {
-                // Payment successful, redirect to success page
-                window.location.href = "{% url 'payment_success' reservation.id %}";
-            } else {
-                alert('Payment failed: ' + data.error);
-                payBtn.disabled = false;
-                loading.style.display = 'none';
-            }
-        } catch (error) {
-            console.error('Error:', error);
-            alert('Error processing payment');
-            payBtn.disabled = false;
-            loading.style.display = 'none';
-        }
-    }, 2000);
 }
 
-function cancelPayment() {
-    if (confirm('Are you sure you want to cancel this payment?')) {
-        window.location.href = "{% url 'seat_selection' reservation.show.id %}";
+function cancelReservation() {
+    if (confirm('Are you sure you want to cancel this booking and release your reserved seats?')) {
+        window.location.href = "{% url 'cancel_booking' reservation.id %}";
     }
 }
 
@@ -264,8 +346,439 @@ function getCookie(name) {
     }
     return cookieValue;
 }
-
 </script>
 
-</body>
-</html>
+<style>
+    .checkout-page-wrapper {
+        width: 100%;
+        background-color: var(--bg-canvas);
+        min-height: 90vh;
+    }
+
+    .checkout-container {
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 2.5rem 1.5rem 6rem;
+    }
+
+    /* Checkout Header */
+    .checkout-header-bar {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-end;
+        margin-bottom: 2.5rem;
+        padding-bottom: 1.5rem;
+        border-bottom: 1px solid var(--border-subtle);
+        flex-wrap: wrap;
+        gap: 1.5rem;
+    }
+
+    .checkout-step-badge {
+        font-size: 0.75rem;
+        font-weight: 800;
+        letter-spacing: 0.1em;
+        color: var(--accent-gold);
+        text-transform: uppercase;
+        display: block;
+        margin-bottom: 0.25rem;
+    }
+
+    .checkout-main-title {
+        font-size: 2rem;
+        font-weight: 800;
+        color: var(--text-primary);
+    }
+
+    .timer-pill {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        background: var(--accent-amber-subtle);
+        border: 1px solid var(--accent-amber-border);
+        border-radius: var(--radius-full);
+        padding: 0.6rem 1.25rem;
+        box-shadow: var(--shadow-xs);
+    }
+
+    .timer-icon {
+        font-size: 1.4rem;
+    }
+
+    .timer-text-wrap {
+        display: flex;
+        flex-direction: column;
+    }
+
+    .timer-label {
+        font-size: 0.7rem;
+        font-weight: 700;
+        color: #92400e;
+        text-transform: uppercase;
+    }
+
+    .timer-clock {
+        font-family: var(--font-display);
+        font-size: 1.15rem;
+        font-weight: 800;
+        color: #b45309;
+        letter-spacing: 0.05em;
+    }
+
+    /* Checkout Grid */
+    .checkout-grid {
+        display: grid;
+        grid-template-columns: 420px 1fr;
+        gap: 2.5rem;
+        align-items: start;
+    }
+
+    /* Summary Card */
+    .summary-card {
+        background: #ffffff;
+        border: 1px solid var(--border-subtle);
+        border-radius: var(--radius-xl);
+        padding: 2rem;
+        box-shadow: var(--shadow-md);
+        display: flex;
+        flex-direction: column;
+        gap: 1.5rem;
+    }
+
+    .summary-card-title {
+        font-size: 1.25rem;
+        font-weight: 800;
+        color: var(--text-primary);
+        padding-bottom: 0.75rem;
+        border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .summary-movie-snippet {
+        display: flex;
+        gap: 1rem;
+        align-items: center;
+    }
+
+    .snippet-poster {
+        width: 70px;
+        aspect-ratio: 2 / 3;
+        border-radius: var(--radius-sm);
+        overflow: hidden;
+        background: #f1f5f9;
+        flex-shrink: 0;
+        border: 1px solid var(--border-medium);
+    }
+
+    .snippet-poster img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+
+    .snippet-poster-empty {
+        width: 100%;
+        height: 100%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.5rem;
+    }
+
+    .snippet-info {
+        display: flex;
+        flex-direction: column;
+        gap: 0.35rem;
+    }
+
+    .snippet-title {
+        font-size: 1.1rem;
+        font-weight: 800;
+        color: var(--text-primary);
+        line-height: 1.25;
+    }
+
+    .snippet-meta {
+        font-size: 0.8rem;
+        color: var(--text-secondary);
+        display: flex;
+        gap: 6px;
+    }
+
+    .summary-details-list {
+        display: flex;
+        flex-direction: column;
+        gap: 0.85rem;
+        padding: 1rem 0;
+        border-top: 1px solid var(--border-subtle);
+        border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .summary-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: baseline;
+        font-size: 0.875rem;
+    }
+
+    .row-label {
+        color: var(--text-secondary);
+        font-weight: 600;
+    }
+
+    .row-value {
+        color: var(--text-primary);
+        font-weight: 700;
+        text-align: right;
+    }
+
+    .highlight-seats {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 4px;
+        justify-content: flex-end;
+    }
+
+    .seat-tag {
+        display: inline-block;
+        padding: 0.15rem 0.45rem;
+        background: var(--accent-blue-subtle);
+        border: 1px solid var(--accent-blue-border);
+        border-radius: 4px;
+        color: var(--accent-blue);
+        font-size: 0.8rem;
+        font-weight: 800;
+    }
+
+    .pricing-ledger {
+        display: flex;
+        flex-direction: column;
+        gap: 0.75rem;
+    }
+
+    .price-line {
+        display: flex;
+        justify-content: space-between;
+        font-size: 0.9rem;
+        color: var(--text-secondary);
+    }
+
+    .free-text {
+        color: var(--accent-emerald);
+        font-weight: 700;
+    }
+
+    .total-line {
+        display: flex;
+        justify-content: space-between;
+        align-items: baseline;
+        padding-top: 0.75rem;
+        border-top: 1px dashed var(--border-medium);
+        font-size: 1.1rem;
+        font-weight: 800;
+        color: var(--text-primary);
+    }
+
+    .total-amount {
+        font-size: 1.75rem;
+        color: var(--accent-emerald);
+    }
+
+    .trust-badge-row {
+        display: flex;
+        flex-direction: column;
+        gap: 0.5rem;
+        background: var(--bg-canvas-subtle);
+        border-radius: var(--radius-md);
+        padding: 0.85rem 1rem;
+        font-size: 0.8rem;
+        font-weight: 600;
+        color: var(--text-secondary);
+    }
+
+    /* Payment Card */
+    .payment-card {
+        background: #ffffff;
+        border: 1px solid var(--border-subtle);
+        border-radius: var(--radius-xl);
+        padding: 2.5rem;
+        box-shadow: var(--shadow-md);
+        display: flex;
+        flex-direction: column;
+        gap: 2rem;
+    }
+
+    .payment-card-title {
+        font-size: 1.35rem;
+        font-weight: 800;
+        color: var(--text-primary);
+    }
+
+    /* Method Selector Tabs */
+    .payment-tabs {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 1rem;
+    }
+
+    .tab-btn {
+        background: var(--bg-canvas-subtle);
+        border: 2px solid var(--border-subtle);
+        border-radius: var(--radius-lg);
+        padding: 1rem 0.75rem;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 0.35rem;
+        cursor: pointer;
+        transition: all var(--transition-fast);
+        text-align: center;
+    }
+
+    .tab-btn:hover {
+        border-color: var(--border-strong);
+        background: #ffffff;
+        transform: translateY(-2px);
+    }
+
+    .tab-btn.active {
+        border-color: var(--accent-blue);
+        background: var(--accent-blue-subtle);
+        box-shadow: var(--shadow-sm);
+    }
+
+    .tab-icon {
+        font-size: 1.5rem;
+    }
+
+    .tab-title {
+        font-size: 0.95rem;
+        font-weight: 800;
+        color: var(--text-primary);
+    }
+
+    .tab-sub {
+        font-size: 0.75rem;
+        color: var(--text-secondary);
+    }
+
+    /* Forms */
+    .payment-form-section {
+        display: none;
+        flex-direction: column;
+        gap: 1.25rem;
+        animation: fadeIn 0.3s ease;
+    }
+
+    .payment-form-section.active {
+        display: flex;
+    }
+
+    .form-row-2 {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 1rem;
+    }
+
+    .input-with-icon {
+        position: relative;
+        display: flex;
+        align-items: center;
+    }
+
+    .input-icon {
+        position: absolute;
+        right: 14px;
+        font-size: 1.1rem;
+        pointer-events: none;
+        color: var(--text-tertiary);
+    }
+
+    .input-hint {
+        font-size: 0.8rem;
+        color: var(--text-tertiary);
+        margin-top: 0.25rem;
+    }
+
+    .upi-apps-row {
+        display: flex;
+        gap: 0.5rem;
+        flex-wrap: wrap;
+        margin-top: 0.5rem;
+    }
+
+    .upi-app-pill {
+        font-size: 0.8rem;
+        font-weight: 700;
+        padding: 0.35rem 0.75rem;
+        background: var(--bg-canvas-subtle);
+        border: 1px solid var(--border-subtle);
+        border-radius: var(--radius-full);
+        color: var(--text-secondary);
+    }
+
+    /* Status Box */
+    .payment-status-box {
+        padding: 1rem 1.25rem;
+        border-radius: var(--radius-md);
+        font-size: 0.95rem;
+        font-weight: 600;
+    }
+
+    .status-processing {
+        background: var(--accent-blue-subtle);
+        border: 1px solid var(--accent-blue-border);
+        color: var(--accent-blue);
+    }
+
+    .status-success {
+        background: var(--accent-emerald-subtle);
+        border: 1px solid var(--accent-emerald-border);
+        color: var(--accent-emerald);
+    }
+
+    .status-error {
+        background: var(--accent-rose-subtle);
+        border: 1px solid var(--accent-rose-border);
+        color: var(--accent-rose);
+    }
+
+    /* Checkout Actions */
+    .checkout-actions {
+        display: flex;
+        flex-direction: column;
+        gap: 1rem;
+        margin-top: 1rem;
+    }
+
+    .btn-pay {
+        width: 100%;
+        padding: 1.1rem !important;
+        font-size: 1.15rem !important;
+    }
+
+    .cancel-link-wrap {
+        text-align: center;
+    }
+
+    .btn-cancel-booking {
+        width: 100%;
+    }
+
+    @media (max-width: 992px) {
+        .checkout-grid {
+            grid-template-columns: 1fr;
+        }
+    }
+
+    @media (max-width: 600px) {
+        .payment-tabs {
+            grid-template-columns: 1fr;
+        }
+        .form-row-2 {
+            grid-template-columns: 1fr;
+        }
+        .payment-card {
+            padding: 1.5rem;
+        }
+    }
+</style>
+{% endblock %}

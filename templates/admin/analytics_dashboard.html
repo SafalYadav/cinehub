@@ -3,40 +3,35 @@
 {% block extrastyle %}
 <style>
     :root {
-        --analytics-bg: #f5f7fb;
+        --analytics-bg: #f8fafc;
         --analytics-card: #ffffff;
-        --analytics-border: #e5e7eb;
-        --analytics-text: #111827;
-        --analytics-muted: #6b7280;
+        --analytics-border: #e2e8f0;
+        --analytics-text: #0f172a;
+        --analytics-muted: #64748b;
         --analytics-primary: #4f46e5;
+        --analytics-accent: #6366f1;
+        --analytics-purple: #7c3aed;
+        --analytics-gold: #c59b27;
         --analytics-success: #059669;
         --analytics-danger: #dc2626;
         --analytics-warning: #d97706;
     }
 
-    body {
-        background: var(--analytics-bg);
-    }
-
     .analytics-wrapper {
         max-width: 1500px;
         margin: 0 auto;
-        padding: 10px 0 40px;
+        padding: 0 0 50px;
     }
 
     /* HEADER */
-
     .analytics-header {
-        background: linear-gradient(
-            135deg,
-            #1e1b4b,
-            #4f46e5
-        );
-        color: white;
-        border-radius: 18px;
-        padding: 28px;
+        background: #ffffff;
+        color: var(--analytics-text);
+        border-radius: var(--adm-radius-lg);
+        padding: 24px 28px;
         margin-bottom: 22px;
-        box-shadow: 0 10px 30px rgba(31, 41, 55, 0.15);
+        box-shadow: var(--adm-shadow-sm);
+        border: 1px solid var(--analytics-border);
     }
 
     .analytics-header-inner {
@@ -48,44 +43,53 @@
     }
 
     .analytics-header h1 {
-        margin: 0 0 7px;
-        color: white;
-        font-size: 28px;
+        margin: 0 0 4px;
+        color: var(--analytics-text);
+        font-size: 24px;
         font-weight: 800;
+        letter-spacing: -0.02em;
     }
 
     .analytics-header p {
         margin: 0;
-        opacity: .85;
+        color: var(--analytics-muted);
         font-size: 14px;
     }
 
     .export-btn {
-        background: white;
-        color: #312e81 !important;
-        padding: 11px 18px;
-        border-radius: 9px;
+        background: var(--analytics-primary);
+        color: #ffffff !important;
+        padding: 10px 18px;
+        border-radius: var(--adm-radius-md);
         text-decoration: none !important;
         font-weight: 700;
-        display: inline-block;
+        font-size: 13px;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        border: 1px solid var(--analytics-primary);
+        box-shadow: 0 2px 4px rgba(79, 70, 229, 0.2);
+        transition: all 0.2s ease;
     }
 
     .export-btn:hover {
-        background: #eef2ff;
+        background: #4338ca;
+        transform: translateY(-1px);
+        box-shadow: 0 4px 10px rgba(79, 70, 229, 0.3);
     }
 
     /* FILTER */
-
     .analytics-filter {
-        background: white;
+        background: #ffffff;
         border: 1px solid var(--analytics-border);
-        border-radius: 14px;
-        padding: 18px;
+        border-radius: var(--adm-radius-lg);
+        padding: 18px 22px;
         margin-bottom: 22px;
         display: flex;
-        align-items: end;
+        align-items: flex-end;
         gap: 15px;
         flex-wrap: wrap;
+        box-shadow: var(--adm-shadow-sm);
     }
 
     .filter-group {
@@ -95,18 +99,32 @@
     }
 
     .filter-group label {
-        font-size: 12px;
-        font-weight: 700;
+        font-size: 11px;
+        font-weight: 800;
         color: var(--analytics-muted);
+        letter-spacing: 0.05em;
+        text-transform: uppercase;
     }
 
     .filter-group input,
     .filter-group select {
         min-width: 170px;
-        padding: 9px 11px;
+        height: 38px;
+        padding: 8px 12px;
         border: 1px solid var(--analytics-border);
-        border-radius: 8px;
-        background: white;
+        border-radius: var(--adm-radius-sm);
+        background: #ffffff;
+        color: var(--analytics-text);
+        font-size: 13px;
+        box-sizing: border-box;
+        line-height: normal;
+    }
+
+    .filter-group input:focus,
+    .filter-group select:focus {
+        outline: none;
+        border-color: var(--analytics-accent);
+        box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.15);
     }
 
     .filter-btn {
@@ -114,17 +132,20 @@
         background: var(--analytics-primary);
         color: white;
         padding: 10px 20px;
-        border-radius: 8px;
+        border-radius: var(--adm-radius-md);
         font-weight: 700;
+        font-size: 13px;
         cursor: pointer;
+        transition: all 0.2s ease;
     }
 
     .filter-btn:hover {
         background: #4338ca;
+        transform: translateY(-1px);
+        box-shadow: 0 4px 10px rgba(79, 70, 229, 0.25);
     }
 
     /* KPI CARDS */
-
     .analytics-grid {
         display: grid;
         grid-template-columns: repeat(4, 1fr);
@@ -133,51 +154,60 @@
     }
 
     .analytics-card {
-        background: var(--analytics-card);
+        background: #ffffff;
         border: 1px solid var(--analytics-border);
-        border-radius: 15px;
+        border-radius: var(--adm-radius-lg);
         padding: 20px;
-        box-shadow: 0 3px 12px rgba(0, 0, 0, .04);
+        box-shadow: var(--adm-shadow-sm);
+        transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .analytics-card:hover {
+        transform: translateY(-2px);
+        box-shadow: var(--adm-shadow-md);
     }
 
     .analytics-card-top {
         display: flex;
         justify-content: space-between;
         align-items: center;
-        margin-bottom: 15px;
+        margin-bottom: 12px;
     }
 
     .analytics-card-title {
-        font-size: 13px;
-        font-weight: 700;
+        font-size: 12px;
+        font-weight: 800;
         color: var(--analytics-muted);
+        letter-spacing: 0.05em;
+        text-transform: uppercase;
     }
 
     .analytics-icon {
         width: 38px;
         height: 38px;
-        border-radius: 10px;
+        border-radius: var(--adm-radius-md);
         display: flex;
         align-items: center;
         justify-content: center;
-        font-size: 19px;
-        background: #eef2ff;
+        font-size: 18px;
+        background: #f1f5f9;
+        border: 1px solid var(--analytics-border);
     }
 
     .analytics-value {
-        font-size: 27px;
+        font-size: 26px;
         font-weight: 800;
         color: var(--analytics-text);
+        letter-spacing: -0.02em;
     }
 
     .analytics-sub {
-        margin-top: 5px;
+        margin-top: 4px;
         font-size: 12px;
         color: var(--analytics-muted);
     }
 
     /* CHART CARDS */
-
     .analytics-two-column {
         display: grid;
         grid-template-columns: 2fr 1fr;
@@ -186,18 +216,20 @@
     }
 
     .chart-card {
-        background: white;
+        background: #ffffff;
         border: 1px solid var(--analytics-border);
-        border-radius: 15px;
-        padding: 20px;
+        border-radius: var(--adm-radius-lg);
+        padding: 22px;
         min-height: 360px;
+        box-shadow: var(--adm-shadow-sm);
     }
 
     .section-title {
-        font-size: 17px;
+        font-size: 16px;
         font-weight: 800;
         color: var(--analytics-text);
-        margin: 0 0 5px;
+        margin: 0 0 4px;
+        letter-spacing: -0.01em;
     }
 
     .section-subtitle {
@@ -212,14 +244,14 @@
     }
 
     /* TABLES */
-
     .table-card {
-        background: white;
+        background: #ffffff;
         border: 1px solid var(--analytics-border);
-        border-radius: 15px;
-        padding: 20px;
+        border-radius: var(--adm-radius-lg);
+        padding: 22px;
         margin-bottom: 22px;
         overflow-x: auto;
+        box-shadow: var(--adm-shadow-sm);
     }
 
     .analytics-table {
@@ -230,58 +262,54 @@
 
     .analytics-table th {
         text-align: left;
-        font-size: 12px;
+        font-size: 11px;
+        font-weight: 800;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
         color: var(--analytics-muted);
-        background: #f9fafb;
-        padding: 12px;
+        background: #f8fafc;
+        padding: 12px 14px;
         border-bottom: 1px solid var(--analytics-border);
     }
 
     .analytics-table td {
-        padding: 13px 12px;
-        border-bottom: 1px solid #f0f1f3;
+        padding: 13px 14px;
+        border-bottom: 1px solid #f1f5f9;
         font-size: 13px;
         color: var(--analytics-text);
     }
 
     .analytics-table tr:hover {
-        background: #fafafa;
+        background: #f8fafc;
     }
 
     .badge {
         display: inline-block;
-        padding: 5px 9px;
+        padding: 4px 10px;
         border-radius: 20px;
         font-size: 11px;
-        font-weight: 700;
+        font-weight: 800;
     }
 
     .badge-green {
         background: #ecfdf5;
-        color: #047857;
+        color: #065f46;
+        border: 1px solid #a7f3d0;
     }
 
     .badge-red {
-        background: #fef2f2;
-        color: #b91c1c;
+        background: #fff1f2;
+        color: #9f1239;
+        border: 1px solid #fecdd3;
     }
 
     .badge-yellow {
         background: #fffbeb;
-        color: #b45309;
-    }
-
-    /* THREE CARDS */
-
-    .analytics-three-column {
-        display: grid;
-        grid-template-columns: repeat(3, 1fr);
-        gap: 18px;
-        margin-bottom: 22px;
+        color: #92400e;
+        border: 1px solid #fde68a;
     }
 
     /* EMPTY STATE */
-
     .empty-state {
         text-align: center;
         padding: 50px 20px;
@@ -291,20 +319,15 @@
     .empty-state-icon {
         font-size: 38px;
         margin-bottom: 10px;
+        opacity: 0.5;
     }
 
     /* RESPONSIVE */
-
     @media (max-width: 1100px) {
         .analytics-grid {
             grid-template-columns: repeat(2, 1fr);
         }
-
         .analytics-two-column {
-            grid-template-columns: 1fr;
-        }
-
-        .analytics-three-column {
             grid-template-columns: 1fr;
         }
     }
@@ -313,950 +336,435 @@
         .analytics-grid {
             grid-template-columns: 1fr;
         }
-
         .analytics-header {
-            padding: 20px;
+            padding: 18px;
         }
-
         .analytics-header h1 {
-            font-size: 23px;
+            font-size: 20px;
         }
-
         .analytics-filter {
             align-items: stretch;
             flex-direction: column;
         }
-
         .filter-group input,
         .filter-group select {
             width: 100%;
-            box-sizing: border-box;
         }
     }
 </style>
 {% endblock %}
 
-
 {% block content %}
 
 <div class="analytics-wrapper">
 
-    <!-- =====================================================
-         HEADER
-    ====================================================== -->
-
+    <!-- HEADER -->
     <div class="analytics-header">
-
         <div class="analytics-header-inner">
-
             <div>
-                <h1>📊 CineHub Analytics</h1>
-
-                <p>
-                    Revenue, bookings, occupancy, movies,
-                    theatres and business insights.
-                </p>
+                <h1>📊 Executive Intelligence & Analytics</h1>
+                <p>Live revenue data, box office rankings, show occupancy, peak booking hours, and business insights.</p>
             </div>
-
-            <a
-                href="{% url 'export_analytics' %}?type=revenue"
-                class="export-btn"
-            >
+            <a href="{% url 'export_analytics' %}?type=revenue&start_date={{ start_date|default:'' }}&end_date={{ end_date|default:'' }}" class="export-btn">
                 📥 Export Revenue CSV
             </a>
-
         </div>
-
     </div>
 
-
-    <!-- =====================================================
-         FILTER
-    ====================================================== -->
-
+    <!-- FILTER -->
     <form method="get" class="analytics-filter">
-
         <div class="filter-group">
-
             <label>START DATE</label>
-
-            <input
-                type="date"
-                name="start_date"
-                value="{{ start_date|default:'' }}"
-            >
-
+            <input type="date" name="start_date" value="{{ start_date|default:'' }}">
         </div>
 
-
         <div class="filter-group">
-
             <label>END DATE</label>
-
-            <input
-                type="date"
-                name="end_date"
-                value="{{ end_date|default:'' }}"
-            >
-
+            <input type="date" name="end_date" value="{{ end_date|default:'' }}">
         </div>
-
 
         <div class="filter-group">
-
             <label>PERIOD</label>
-
             <select name="period">
-
-                <option value="daily"
-                    {% if period == "daily" %}selected{% endif %}>
-                    Daily
-                </option>
-
-                <option value="weekly"
-                    {% if period == "weekly" %}selected{% endif %}>
-                    Weekly
-                </option>
-
-                <option value="monthly"
-                    {% if period == "monthly" %}selected{% endif %}>
-                    Monthly
-                </option>
-
-                <option value="yearly"
-                    {% if period == "yearly" %}selected{% endif %}>
-                    Yearly
-                </option>
-
+                <option value="daily" {% if period == "daily" %}selected{% endif %}>Daily</option>
+                <option value="weekly" {% if period == "weekly" %}selected{% endif %}>Weekly</option>
+                <option value="monthly" {% if period == "monthly" %}selected{% endif %}>Monthly</option>
+                <option value="yearly" {% if period == "yearly" %}selected{% endif %}>Yearly</option>
             </select>
-
         </div>
 
+        <div class="filter-group">
+            <label>THEATRE</label>
+            <select name="theatre_id">
+                <option value="">All Theatres</option>
+                {% for theatre in theatres_list %}
+                    <option value="{{ theatre.id }}" {% if selected_theatre == theatre.id %}selected{% endif %}>{{ theatre.name }}</option>
+                {% endfor %}
+            </select>
+        </div>
 
         <button type="submit" class="filter-btn">
-            🔎 Apply Filter
+            Apply Filters
         </button>
-
     </form>
 
-
-    <!-- =====================================================
-         KPI CARDS
-    ====================================================== -->
-
+    <!-- KPI CARDS -->
     <div class="analytics-grid">
-
-        <!-- Revenue -->
-
         <div class="analytics-card">
-
             <div class="analytics-card-top">
-
-                <div class="analytics-card-title">
-                    TOTAL REVENUE
-                </div>
-
-                <div class="analytics-icon">
-                    💰
-                </div>
-
+                <span class="analytics-card-title">Total Revenue</span>
+                <div class="analytics-icon">💰</div>
             </div>
-
-            <div class="analytics-value">
-                ₹{{ summary.total_revenue|default:"0" }}
-            </div>
-
-            <div class="analytics-sub">
-                Confirmed bookings
-            </div>
-
+            <div class="analytics-value">₹{{ total_revenue|floatformat:2 }}</div>
+            <div class="analytics-sub">Gross booking receipts</div>
         </div>
 
-
-        <!-- Bookings -->
-
         <div class="analytics-card">
-
             <div class="analytics-card-top">
-
-                <div class="analytics-card-title">
-                    TOTAL BOOKINGS
-                </div>
-
-                <div class="analytics-icon">
-                    🎟️
-                </div>
-
+                <span class="analytics-card-title">Total Bookings</span>
+                <div class="analytics-icon">🎟️</div>
             </div>
-
-            <div class="analytics-value">
-                {{ summary.total_bookings|default:"0" }}
-            </div>
-
-            <div class="analytics-sub">
-                Confirmed bookings
-            </div>
-
+            <div class="analytics-value">{{ total_bookings }}</div>
+            <div class="analytics-sub">Confirmed reservations</div>
         </div>
 
-
-        <!-- Seats -->
-
         <div class="analytics-card">
-
             <div class="analytics-card-top">
-
-                <div class="analytics-card-title">
-                    SEATS BOOKED
-                </div>
-
-                <div class="analytics-icon">
-                    💺
-                </div>
-
+                <span class="analytics-card-title">Seats Sold</span>
+                <div class="analytics-icon">💺</div>
             </div>
-
-            <div class="analytics-value">
-                {{ summary.total_seats_booked|default:"0" }}
-            </div>
-
-            <div class="analytics-sub">
-                Total seats sold
-            </div>
-
+            <div class="analytics-value">{{ total_seats }}</div>
+            <div class="analytics-sub">Auditorium admissions</div>
         </div>
 
-
-        <!-- Average -->
-
         <div class="analytics-card">
-
             <div class="analytics-card-top">
-
-                <div class="analytics-card-title">
-                    AVG BOOKING VALUE
-                </div>
-
-                <div class="analytics-icon">
-                    📈
-                </div>
-
+                <span class="analytics-card-title">Avg Ticket Price</span>
+                <div class="analytics-icon">📊</div>
             </div>
-
-            <div class="analytics-value">
-                ₹{{ summary.avg_booking_value|default:"0" }}
-            </div>
-
-            <div class="analytics-sub">
-                Average transaction
-            </div>
-
+            <div class="analytics-value">₹{{ avg_ticket_price|floatformat:2 }}</div>
+            <div class="analytics-sub">Revenue per seat</div>
         </div>
-
     </div>
 
-
-    <!-- =====================================================
-         REVENUE + BOOKING CHART
-    ====================================================== -->
-
+    <!-- CHARTS -->
     <div class="analytics-two-column">
-
-
         <div class="chart-card">
-
-            <h2 class="section-title">
-                📈 Revenue Trend
-            </h2>
-
-            <div class="section-subtitle">
-                Revenue generated over time
-            </div>
-
+            <h2 class="section-title">📈 Revenue Growth</h2>
+            <div class="section-subtitle">Financial performance across selected timeframe</div>
             <div class="chart-container">
-
                 <canvas id="revenueChart"></canvas>
-
             </div>
-
         </div>
-
 
         <div class="chart-card">
-
-            <h2 class="section-title">
-                🎟️ Booking Trend
-            </h2>
-
-            <div class="section-subtitle">
-                Confirmed bookings
-            </div>
-
+            <h2 class="section-title">📊 Booking Volume</h2>
+            <div class="section-subtitle">Number of transactions processed</div>
             <div class="chart-container">
-
                 <canvas id="bookingChart"></canvas>
-
             </div>
-
         </div>
-
     </div>
 
-
-    <!-- =====================================================
-         THREE STATISTICS
-    ====================================================== -->
-
-    <div class="analytics-three-column">
-
-
-        <!-- Cancellation -->
-
-        <div class="analytics-card">
-
-            <div class="analytics-card-top">
-
-                <div class="analytics-card-title">
-                    CANCELLATION RATE
-                </div>
-
-                <div class="analytics-icon">
-                    ❌
-                </div>
-
-            </div>
-
-            <div class="analytics-value">
-
-                {{ summary.cancellation_rate|default:"0" }}%
-
-            </div>
-
-            <div class="analytics-sub">
-
-                Cancelled reservations
-
-            </div>
-
-        </div>
-
-
-        <!-- Refund -->
-
-        <div class="analytics-card">
-
-            <div class="analytics-card-top">
-
-                <div class="analytics-card-title">
-                    REFUND RATE
-                </div>
-
-                <div class="analytics-icon">
-                    💸
-                </div>
-
-            </div>
-
-            <div class="analytics-value">
-
-                {{ summary.refund_rate|default:"0" }}%
-
-            </div>
-
-            <div class="analytics-sub">
-
-                Refund transactions
-
-            </div>
-
-        </div>
-
-
-        <!-- Refund Amount -->
-
-        <div class="analytics-card">
-
-            <div class="analytics-card-top">
-
-                <div class="analytics-card-title">
-                    TOTAL REFUNDS
-                </div>
-
-                <div class="analytics-icon">
-                    🔄
-                </div>
-
-            </div>
-
-            <div class="analytics-value">
-
-                ₹{{ summary.total_refunds|default:"0" }}
-
-            </div>
-
-            <div class="analytics-sub">
-
-                Refunded amount
-
-            </div>
-
-        </div>
-
-    </div>
-
-
-    <!-- =====================================================
-         TOP MOVIES
-    ====================================================== -->
-
+    <!-- TOP MOVIES -->
     <div class="table-card">
+        <h2 class="section-title">🎬 Top Grossing Movies</h2>
+        <div class="section-subtitle">Box office rankings by revenue</div>
 
-        <h2 class="section-title">
-            🎬 Most Booked Movies
-        </h2>
-
-        <div class="section-subtitle">
-            Movies generating the highest booking volume
-        </div>
-
-
-        {% if movies_data %}
-
+        {% if most_booked_movies %}
         <table class="analytics-table">
-
             <thead>
-
                 <tr>
-
                     <th>#</th>
-
-                    <th>Movie</th>
-
+                    <th>Movie Title</th>
                     <th>Bookings</th>
-
-                    <th>Seats</th>
-
-                    <th>Revenue</th>
-
+                    <th>Seats Sold</th>
+                    <th>Total Revenue</th>
                 </tr>
-
             </thead>
-
-
             <tbody>
-
-            {% for movie in movies_data %}
-
+            {% for movie in most_booked_movies %}
                 <tr>
-
-                    <td>
-                        <strong>{{ forloop.counter }}</strong>
-                    </td>
-
-                    <td>
-                        🎬 {{ movie.movie__title }}
-                    </td>
-
-                    <td>
-                        {{ movie.booking_count }}
-                    </td>
-
-                    <td>
-                        {{ movie.total_seats }}
-                    </td>
-
-                    <td>
-                        <strong>
-                            ₹{{ movie.total_revenue }}
-                        </strong>
-                    </td>
-
+                    <td><strong>{{ forloop.counter }}</strong></td>
+                    <td>🎬 {{ movie.show__movie__title }}</td>
+                    <td>{{ movie.booking_count }}</td>
+                    <td>{{ movie.total_seats }}</td>
+                    <td><strong>₹{{ movie.total_revenue|floatformat:2 }}</strong></td>
                 </tr>
-
             {% endfor %}
-
             </tbody>
-
         </table>
-
         {% else %}
-
         <div class="empty-state">
-
-            <div class="empty-state-icon">
-                🎬
-            </div>
-
+            <div class="empty-state-icon">🎬</div>
             No movie booking data available.
-
         </div>
-
         {% endif %}
-
     </div>
 
-
-    <!-- =====================================================
-         TOP THEATRES
-    ====================================================== -->
-
+    <!-- TOP THEATRES -->
     <div class="table-card">
-
-        <h2 class="section-title">
-            🏢 Top Performing Theatres
-        </h2>
-
-        <div class="section-subtitle">
-            Theatres ranked by revenue
-        </div>
-
+        <h2 class="section-title">🏢 Top Performing Theatres</h2>
+        <div class="section-subtitle">Theatres ranked by revenue</div>
 
         {% if theatres_data %}
-
         <table class="analytics-table">
-
             <thead>
-
                 <tr>
-
                     <th>#</th>
-
                     <th>Theatre</th>
-
                     <th>Location</th>
-
                     <th>Bookings</th>
-
                     <th>Seats</th>
-
                     <th>Revenue</th>
-
                 </tr>
-
             </thead>
-
-
             <tbody>
-
             {% for theatre in theatres_data %}
-
                 <tr>
-
-                    <td>
-                        <strong>{{ forloop.counter }}</strong>
-                    </td>
-
-                    <td>
-                        🏢 {{ theatre.theatre__name }}
-                    </td>
-
-                    <td>
-                        {{ theatre.theatre__location }}
-                    </td>
-
-                    <td>
-                        {{ theatre.booking_count }}
-                    </td>
-
-                    <td>
-                        {{ theatre.total_seats }}
-                    </td>
-
-                    <td>
-                        <strong>
-                            ₹{{ theatre.total_revenue }}
-                        </strong>
-                    </td>
-
+                    <td><strong>{{ forloop.counter }}</strong></td>
+                    <td>🏢 {{ theatre.theatre__name }}</td>
+                    <td>{{ theatre.theatre__location }}</td>
+                    <td>{{ theatre.booking_count }}</td>
+                    <td>{{ theatre.total_seats }}</td>
+                    <td><strong>₹{{ theatre.total_revenue|floatformat:2 }}</strong></td>
                 </tr>
-
             {% endfor %}
-
             </tbody>
-
         </table>
-
         {% else %}
-
         <div class="empty-state">
-
-            <div class="empty-state-icon">
-                🏢
-            </div>
-
+            <div class="empty-state-icon">🏢</div>
             No theatre data available.
-
         </div>
-
         {% endif %}
-
     </div>
 
-
-    <!-- =====================================================
-         OCCUPANCY
-    ====================================================== -->
-
+    <!-- OCCUPANCY -->
     <div class="table-card">
-
-        <h2 class="section-title">
-            💺 Show Occupancy
-        </h2>
-
-        <div class="section-subtitle">
-            Seat utilization for upcoming and completed shows
-        </div>
-
+        <h2 class="section-title">💺 Show Occupancy</h2>
+        <div class="section-subtitle">Seat utilization for upcoming and completed shows</div>
 
         {% if occupancy_data %}
-
         <table class="analytics-table">
-
             <thead>
-
                 <tr>
-
                     <th>Movie</th>
-
                     <th>Theatre</th>
-
                     <th>Screen</th>
-
                     <th>Show Time</th>
-
                     <th>Total Seats</th>
-
                     <th>Booked</th>
-
                     <th>Occupancy</th>
-
                 </tr>
-
             </thead>
-
-
             <tbody>
-
             {% for show in occupancy_data %}
-
                 <tr>
-
+                    <td>🎬 {{ show.movie }}</td>
+                    <td>{{ show.theater }}</td>
+                    <td>{{ show.screen }}</td>
+                    <td>{{ show.show_datetime }}</td>
+                    <td>{{ show.total_seats }}</td>
+                    <td>{{ show.booked_seats }}</td>
                     <td>
-                        🎬 {{ show.movie }}
-                    </td>
-
-                    <td>
-                        {{ show.theater }}
-                    </td>
-
-                    <td>
-                        {{ show.screen }}
-                    </td>
-
-                    <td>
-                        {{ show.show_datetime }}
-                    </td>
-
-                    <td>
-                        {{ show.total_seats }}
-                    </td>
-
-                    <td>
-                        {{ show.booked_seats }}
-                    </td>
-
-                    <td>
-
                         {% if show.occupancy_rate >= 80 %}
-
-                            <span class="badge badge-green">
-                                {{ show.occupancy_rate }}%
-                            </span>
-
+                            <span class="badge badge-green">{{ show.occupancy_rate }}%</span>
                         {% elif show.occupancy_rate >= 50 %}
-
-                            <span class="badge badge-yellow">
-                                {{ show.occupancy_rate }}%
-                            </span>
-
+                            <span class="badge badge-yellow">{{ show.occupancy_rate }}%</span>
                         {% else %}
-
-                            <span class="badge badge-red">
-                                {{ show.occupancy_rate }}%
-                            </span>
-
+                            <span class="badge badge-red">{{ show.occupancy_rate }}%</span>
                         {% endif %}
-
                     </td>
-
                 </tr>
-
             {% endfor %}
-
             </tbody>
-
         </table>
-
         {% else %}
-
         <div class="empty-state">
-
-            <div class="empty-state-icon">
-                💺
-            </div>
-
+            <div class="empty-state-icon">💺</div>
             No occupancy data available.
-
         </div>
-
         {% endif %}
-
     </div>
 
-
-    <!-- =====================================================
-         PEAK HOURS
-    ====================================================== -->
-
+    <!-- PEAK HOURS -->
     <div class="chart-card" style="margin-bottom:22px;">
-
-        <h2 class="section-title">
-            🕐 Peak Booking Hours
-        </h2>
-
-        <div class="section-subtitle">
-            When customers make the most bookings
-        </div>
-
+        <h2 class="section-title">🕐 Peak Booking Hours</h2>
+        <div class="section-subtitle">When customers make the most bookings</div>
         <div class="chart-container">
-
             <canvas id="peakHoursChart"></canvas>
-
         </div>
-
     </div>
-
 </div>
 
-
-<!-- =========================================================
-     CHART.JS
-========================================================= -->
-
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-
-
 <script>
-
-    /*
-     * Revenue data
-     */
-
     const revenueLabels = [
         {% for item in revenue_data %}
-            "{{ item.period|date:'d M' }}",
+            "{{ item.period }}",
+        {% empty %}
+            ""
         {% endfor %}
     ];
 
     const revenueValues = [
         {% for item in revenue_data %}
             {{ item.total_revenue|default:0 }},
+        {% empty %}
+            0
         {% endfor %}
     ];
 
-
-    /*
-     * Booking data
-     */
-
     const bookingLabels = [
         {% for item in booking_trend %}
-            "{{ item.date|date:'d M' }}",
+            "{{ item.date }}",
+        {% empty %}
+            ""
         {% endfor %}
     ];
 
     const bookingValues = [
         {% for item in booking_trend %}
             {{ item.booking_count|default:0 }},
+        {% empty %}
+            0
         {% endfor %}
     ];
-
-
-    /*
-     * Peak hour data
-     */
 
     const peakLabels = [
         {% for item in peak_hours %}
             "{{ item.hour }}:00",
+        {% empty %}
+            ""
         {% endfor %}
     ];
 
     const peakValues = [
         {% for item in peak_hours %}
             {{ item.booking_count|default:0 }},
+        {% empty %}
+            0
         {% endfor %}
     ];
 
+    // Chart.js SaaS Light Theme Config
+    Chart.defaults.color = '#64748b';
+    Chart.defaults.font.family = "'Plus Jakarta Sans', sans-serif";
 
-    /*
-     * Revenue Chart
-     */
-
-    const revenueCanvas =
-        document.getElementById("revenueChart");
-
+    // Revenue Chart (Purple/Indigo Gradient)
+    const revenueCanvas = document.getElementById("revenueChart");
     if (revenueCanvas) {
-
-        new Chart(
-            revenueCanvas,
-            {
-                type: "line",
-
-                data: {
-                    labels: revenueLabels,
-
-                    datasets: [
-                        {
-                            label: "Revenue",
-
-                            data: revenueValues,
-
-                            borderWidth: 3,
-
-                            tension: 0.35,
-
-                            fill: true,
-
-                            pointRadius: 3
-                        }
-                    ]
+        new Chart(revenueCanvas, {
+            type: "line",
+            data: {
+                labels: revenueLabels,
+                datasets: [{
+                    label: "Revenue (₹)",
+                    data: revenueValues,
+                    borderWidth: 3,
+                    tension: 0.35,
+                    fill: true,
+                    borderColor: "#4f46e5",
+                    backgroundColor: "rgba(79, 70, 229, 0.08)",
+                    pointBackgroundColor: "#4f46e5",
+                    pointBorderColor: "#ffffff",
+                    pointBorderWidth: 2,
+                    pointRadius: 4,
+                    pointHoverRadius: 6
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { display: false }
                 },
-
-                options: {
-                    responsive: true,
-
-                    maintainAspectRatio: false,
-
-                    plugins: {
-                        legend: {
-                            display: false
-                        }
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        grid: { color: "#f1f5f9" },
+                        ticks: { color: "#64748b" }
                     },
-
-                    scales: {
-                        y: {
-                            beginAtZero: true
-                        }
+                    x: {
+                        grid: { display: false },
+                        ticks: { color: "#64748b" }
                     }
                 }
             }
-        );
-
+        });
     }
 
-
-    /*
-     * Booking Chart
-     */
-
-    const bookingCanvas =
-        document.getElementById("bookingChart");
-
+    // Booking Chart (Purple Indigo Bars)
+    const bookingCanvas = document.getElementById("bookingChart");
     if (bookingCanvas) {
-
-        new Chart(
-            bookingCanvas,
-            {
-                type: "bar",
-
-                data: {
-                    labels: bookingLabels,
-
-                    datasets: [
-                        {
-                            label: "Bookings",
-
-                            data: bookingValues,
-
-                            borderWidth: 1
-                        }
-                    ]
+        new Chart(bookingCanvas, {
+            type: "bar",
+            data: {
+                labels: bookingLabels,
+                datasets: [{
+                    label: "Bookings",
+                    data: bookingValues,
+                    borderRadius: 6,
+                    backgroundColor: "rgba(99, 102, 241, 0.85)",
+                    hoverBackgroundColor: "#4f46e5"
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { display: false }
                 },
-
-                options: {
-                    responsive: true,
-
-                    maintainAspectRatio: false,
-
-                    plugins: {
-                        legend: {
-                            display: false
-                        }
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        grid: { color: "#f1f5f9" },
+                        ticks: { color: "#64748b" }
                     },
-
-                    scales: {
-                        y: {
-                            beginAtZero: true
-                        }
+                    x: {
+                        grid: { display: false },
+                        ticks: { color: "#64748b" }
                     }
                 }
             }
-        );
-
+        });
     }
 
-
-    /*
-     * Peak Hours Chart
-     */
-
-    const peakCanvas =
-        document.getElementById("peakHoursChart");
-
+    // Peak Hours Chart (Violet Accent)
+    const peakCanvas = document.getElementById("peakHoursChart");
     if (peakCanvas) {
-
-        new Chart(
-            peakCanvas,
-            {
-                type: "bar",
-
-                data: {
-                    labels: peakLabels,
-
-                    datasets: [
-                        {
-                            label: "Bookings",
-
-                            data: peakValues,
-
-                            borderWidth: 1
-                        }
-                    ]
+        new Chart(peakCanvas, {
+            type: "bar",
+            data: {
+                labels: peakLabels,
+                datasets: [{
+                    label: "Bookings",
+                    data: peakValues,
+                    borderRadius: 6,
+                    backgroundColor: "rgba(124, 58, 237, 0.85)",
+                    hoverBackgroundColor: "#6d28d9"
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { display: false }
                 },
-
-                options: {
-                    responsive: true,
-
-                    maintainAspectRatio: false,
-
-                    plugins: {
-                        legend: {
-                            display: false
-                        }
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        grid: { color: "#f1f5f9" },
+                        ticks: { color: "#64748b" }
                     },
-
-                    scales: {
-                        y: {
-                            beginAtZero: true
-                        }
+                    x: {
+                        grid: { display: false },
+                        ticks: { color: "#64748b" }
                     }
                 }
             }
-        );
-
+        });
     }
-
 </script>
-
 {% endblock %}

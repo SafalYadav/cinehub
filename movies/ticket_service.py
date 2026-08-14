@@ -23,6 +23,22 @@ class TicketService:
     """
     
     @staticmethod
+    def get_ticket_path(booking):
+        """
+        Get the absolute file system path for a booking's ticket PDF.
+        """
+        filename = f"ticket_{booking.booking_id}.pdf"
+        return os.path.join(str(settings.MEDIA_ROOT), 'tickets', filename)
+    
+    @staticmethod
+    def get_ticket_url(booking):
+        """
+        Get the public URL for a booking's ticket PDF.
+        """
+        filename = f"ticket_{booking.booking_id}.pdf"
+        return f"{settings.MEDIA_URL}tickets/{filename}"
+
+    @staticmethod
     def generate_ticket_pdf(booking):
         """
         Generate a professional PDF ticket for a booking.
@@ -34,12 +50,11 @@ class TicketService:
             File path to the generated PDF
         """
         # Create tickets directory if it doesn't exist
-        tickets_dir = os.path.join(settings.MEDIA_ROOT, 'tickets')
+        tickets_dir = os.path.join(str(settings.MEDIA_ROOT), 'tickets')
         os.makedirs(tickets_dir, exist_ok=True)
         
-        # Generate PDF filename
-        filename = f"ticket_{booking.booking_id}.pdf"
-        filepath = os.path.join(tickets_dir, filename)
+        # Generate PDF filename & path
+        filepath = TicketService.get_ticket_path(booking)
         
         # Create PDF document
         doc = SimpleDocTemplate(
@@ -110,23 +125,28 @@ class TicketService:
         movie_section = Paragraph("🎥 Movie Information", subtitle_style)
         story.append(movie_section)
         
+        movie_title = booking.movie.title if booking.movie else "N/A"
+        duration_str = f"{booking.movie.duration} minutes" if booking.movie and booking.movie.duration else "N/A"
+        rating_str = f"{booking.movie.average_rating}/10" if booking.movie and booking.movie.average_rating else "N/A"
+        lang_str = booking.movie.language.name if (booking.movie and booking.movie.language) else "English"
+        
         movie_data = [
-            ['Movie Name:', booking.movie.title],
-            ['Duration:', f"{booking.movie.duration} minutes"],
-            ['Rating:', f"{booking.movie.average_rating}/10"],
-            ['Language:', booking.movie.language.name],
+            ['Movie Name:', movie_title],
+            ['Duration:', duration_str],
+            ['Rating:', rating_str],
+            ['Language:', lang_str],
         ]
         
         movie_table = Table(movie_data, colWidths=[2*inch, 4*inch])
         movie_table.setStyle(TableStyle([
-            ('BACKGROUND', (0, 0), (0, -1), colors.HexColor('#e94560')),
+            ('BACKGROUND', (0, 0), (0, -1), colors.HexColor('#4f46e5')),
             ('TEXTCOLOR', (0, 0), (0, -1), colors.white),
             ('ALIGN', (0, 0), (-1, -1), 'LEFT'),
             ('FONTNAME', (0, 0), (-1, -1), 'Helvetica'),
             ('FONTSIZE', (0, 0), (-1, -1), 12),
             ('BOTTOMPADDING', (0, 0), (-1, -1), 12),
-            ('BACKGROUND', (1, 0), (1, -1), colors.HexColor('#f5f5f5')),
-            ('GRID', (0, 0), (-1, -1), 1, colors.gray),
+            ('BACKGROUND', (1, 0), (1, -1), colors.HexColor('#f8fafc')),
+            ('GRID', (0, 0), (-1, -1), 1, colors.HexColor('#e2e8f0')),
         ]))
         
         story.append(movie_table)
@@ -136,23 +156,28 @@ class TicketService:
         show_section = Paragraph("🎬 Show Details", subtitle_style)
         story.append(show_section)
         
+        theatre_name = booking.theatre.name if booking.theatre else "Main Cinema"
+        location_str = booking.theatre.location if booking.theatre else "Auditorium"
+        screen_name = booking.screen.name if booking.screen else "Screen 1"
+        show_time_str = booking.show.show_datetime.strftime('%Y-%m-%d %H:%M') if (booking.show and booking.show.show_datetime) else "N/A"
+        
         show_data = [
-            ['Theatre:', booking.theatre.name],
-            ['Location:', booking.theatre.location],
-            ['Screen:', booking.screen.name],
-            ['Show Time:', booking.show.show_datetime.strftime('%Y-%m-%d %H:%M')],
+            ['Theatre:', theatre_name],
+            ['Location:', location_str],
+            ['Screen:', screen_name],
+            ['Show Time:', show_time_str],
         ]
         
         show_table = Table(show_data, colWidths=[2*inch, 4*inch])
         show_table.setStyle(TableStyle([
-            ('BACKGROUND', (0, 0), (0, -1), colors.HexColor('#0f3460')),
+            ('BACKGROUND', (0, 0), (0, -1), colors.HexColor('#1e293b')),
             ('TEXTCOLOR', (0, 0), (0, -1), colors.white),
             ('ALIGN', (0, 0), (-1, -1), 'LEFT'),
             ('FONTNAME', (0, 0), (-1, -1), 'Helvetica'),
             ('FONTSIZE', (0, 0), (-1, -1), 12),
             ('BOTTOMPADDING', (0, 0), (-1, -1), 12),
-            ('BACKGROUND', (1, 0), (1, -1), colors.HexColor('#f5f5f5')),
-            ('GRID', (0, 0), (-1, -1), 1, colors.gray),
+            ('BACKGROUND', (1, 0), (1, -1), colors.HexColor('#f8fafc')),
+            ('GRID', (0, 0), (-1, -1), 1, colors.HexColor('#e2e8f0')),
         ]))
         
         story.append(show_table)
@@ -162,23 +187,30 @@ class TicketService:
         seats_section = Paragraph("💺 Seat Information", subtitle_style)
         story.append(seats_section)
         
-        seats_list = ", ".join([f"{seat.seat.row}{seat.seat.number}" for seat in booking.booking_seats.all()])
+        booking_seats = list(booking.booking_seats.all())
+        if booking_seats:
+            seats_list = ", ".join([f"{bs.seat.row}{bs.seat.number}" for bs in booking_seats if bs.seat])
+            first_price = booking_seats[0].price
+        else:
+            seats_list = "Standard"
+            first_price = booking.show.price if booking.show else booking.total_amount
+            
         seats_data = [
             ['Seats Booked:', seats_list],
             ['Total Seats:', str(booking.seat_count)],
-            ['Price per Seat:', f"₹{booking.booking_seats.first().price}"],
+            ['Price per Seat:', f"₹{first_price}"],
         ]
         
         seats_table = Table(seats_data, colWidths=[2*inch, 4*inch])
         seats_table.setStyle(TableStyle([
-            ('BACKGROUND', (0, 0), (0, -1), colors.HexColor('#533483')),
+            ('BACKGROUND', (0, 0), (0, -1), colors.HexColor('#7c3aed')),
             ('TEXTCOLOR', (0, 0), (0, -1), colors.white),
             ('ALIGN', (0, 0), (-1, -1), 'LEFT'),
             ('FONTNAME', (0, 0), (-1, -1), 'Helvetica'),
             ('FONTSIZE', (0, 0), (-1, -1), 12),
             ('BOTTOMPADDING', (0, 0), (-1, -1), 12),
-            ('BACKGROUND', (1, 0), (1, -1), colors.HexColor('#f5f5f5')),
-            ('GRID', (0, 0), (-1, -1), 1, colors.gray),
+            ('BACKGROUND', (1, 0), (1, -1), colors.HexColor('#f8fafc')),
+            ('GRID', (0, 0), (-1, -1), 1, colors.HexColor('#e2e8f0')),
         ]))
         
         story.append(seats_table)
@@ -188,22 +220,25 @@ class TicketService:
         payment_section = Paragraph("💳 Payment Details", subtitle_style)
         story.append(payment_section)
         
+        payment_status = booking.payment.status if booking.payment else 'CONFIRMED'
+        created_str = booking.created_at.strftime('%Y-%m-%d %H:%M') if booking.created_at else 'N/A'
+        
         payment_data = [
             ['Total Amount:', f"₹{booking.total_amount}"],
-            ['Payment Status:', booking.payment.status if booking.payment else 'N/A'],
-            ['Booking Date:', booking.created_at.strftime('%Y-%m-%d %H:%M')],
+            ['Payment Status:', payment_status],
+            ['Booking Date:', created_str],
         ]
         
         payment_table = Table(payment_data, colWidths=[2*inch, 4*inch])
         payment_table.setStyle(TableStyle([
-            ('BACKGROUND', (0, 0), (0, -1), colors.HexColor('#2b9348')),
+            ('BACKGROUND', (0, 0), (0, -1), colors.HexColor('#059669')),
             ('TEXTCOLOR', (0, 0), (0, -1), colors.white),
             ('ALIGN', (0, 0), (-1, -1), 'LEFT'),
             ('FONTNAME', (0, 0), (-1, -1), 'Helvetica'),
             ('FONTSIZE', (0, 0), (-1, -1), 12),
             ('BOTTOMPADDING', (0, 0), (-1, -1), 12),
-            ('BACKGROUND', (1, 0), (1, -1), colors.HexColor('#f5f5f5')),
-            ('GRID', (0, 0), (-1, -1), 1, colors.gray),
+            ('BACKGROUND', (1, 0), (1, -1), colors.HexColor('#f8fafc')),
+            ('GRID', (0, 0), (-1, -1), 1, colors.HexColor('#e2e8f0')),
         ]))
         
         story.append(payment_table)
@@ -232,7 +267,7 @@ class TicketService:
         # Footer
         footer = Paragraph(
             "Thank you for choosing CineHub! Enjoy your movie! 🍿",
-            ParagraphStyle('Footer', parent=styles['Normal'], alignment=TA_CENTER, fontSize=14, textColor=colors.HexColor('#e94560'))
+            ParagraphStyle('Footer', parent=styles['Normal'], alignment=TA_CENTER, fontSize=14, textColor=colors.HexColor('#4f46e5'))
         )
         story.append(footer)
         
@@ -248,12 +283,6 @@ class TicketService:
         return story
     
     @staticmethod
-    def get_ticket_url(booking):
-        """Get the URL for a booking's ticket PDF."""
-        filename = f"ticket_{booking.booking_id}.pdf"
-        return f"{settings.MEDIA_URL}tickets/{filename}"
-    
-    @staticmethod
     def generate_and_save_ticket(booking):
         """
         Generate and save ticket PDF for a booking.
@@ -264,14 +293,9 @@ class TicketService:
         Returns:
             URL to the generated ticket PDF
         """
-        # Check if ticket already exists
-        filename = f"ticket_{booking.booking_id}.pdf"
-        filepath = os.path.join(settings.MEDIA_ROOT, 'tickets', filename)
+        filepath = TicketService.get_ticket_path(booking)
         
-        if os.path.exists(filepath):
-            return TicketService.get_ticket_url(booking)
-        
-        # Generate new ticket
-        TicketService.generate_ticket_pdf(booking)
+        if not os.path.exists(filepath):
+            TicketService.generate_ticket_pdf(booking)
         
         return TicketService.get_ticket_url(booking)

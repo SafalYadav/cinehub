@@ -1,0 +1,181 @@
+{% extends "movies/base.html" %}
+
+{% block title %}Payment Failed - CineHub{% endblock %}
+
+{% block content %}
+<div class="result-page-wrapper">
+    <div class="result-card-container">
+        <!-- Failure Alert Icon -->
+        <div class="status-icon-wrap">
+            <div class="status-circle failure-circle">
+                <span class="icon-mark">✕</span>
+            </div>
+        </div>
+
+        <span class="result-pretitle">TRANSACTION DECLINED</span>
+        <h1 class="result-title">Payment Unsuccessful</h1>
+        <p class="result-subtitle">We were unable to process your payment for this reservation.</p>
+
+        <!-- Troubleshooting Card -->
+        <div class="failure-details-card">
+            <h3 class="failure-details-title">Possible Reasons & Solutions</h3>
+            <ul class="failure-reasons-list">
+                <li>
+                    <span class="bullet-dot">•</span>
+                    <span>Insufficient account balance or bank transaction limits reached.</span>
+                </li>
+                <li>
+                    <span class="bullet-dot">•</span>
+                    <span>Card declined by issuing bank or authentication failed.</span>
+                </li>
+                <li>
+                    <span class="bullet-dot">•</span>
+                    <span>Network timeout during payment gateway authorization.</span>
+                </li>
+                <li>
+                    <span class="bullet-dot">•</span>
+                    <span>Incorrect card number, expiration date, or CVV code.</span>
+                </li>
+            </ul>
+        </div>
+
+        <!-- Next Actions -->
+        <div class="result-actions">
+            <a href="{% url 'payment_page' reservation.id %}" class="btn btn-primary btn-lg">
+                <span>Try Payment Again</span>
+                <span>↻</span>
+            </a>
+            <a href="{% url 'seat_selection' reservation.show.id %}" class="btn btn-secondary btn-lg">
+                Back to Seat Selection
+            </a>
+        </div>
+    </div>
+</div>
+
+<style>
+    .result-page-wrapper {
+        width: 100%;
+        background-color: var(--bg-canvas);
+        min-height: 85vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 4rem 1.5rem;
+    }
+
+    .result-card-container {
+        max-width: 620px;
+        width: 100%;
+        text-align: center;
+        animation: fadeInUp 0.5s ease;
+    }
+
+    .status-icon-wrap {
+        margin-bottom: 1.5rem;
+    }
+
+    .status-circle {
+        width: 90px;
+        height: 90px;
+        border-radius: 50%;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        box-shadow: 0 10px 25px rgba(225, 29, 72, 0.25);
+    }
+
+    .failure-circle {
+        background: linear-gradient(135deg, #f43f5e 0%, #e11d48 100%);
+        color: #ffffff;
+    }
+
+    .icon-mark {
+        font-size: 2.5rem;
+        font-weight: 800;
+        line-height: 1;
+    }
+
+    .result-pretitle {
+        font-size: 0.8rem;
+        font-weight: 800;
+        letter-spacing: 0.1em;
+        color: var(--accent-rose);
+        text-transform: uppercase;
+        display: block;
+        margin-bottom: 0.35rem;
+    }
+
+    .result-title {
+        font-size: 2.25rem;
+        font-weight: 800;
+        color: var(--text-primary);
+        letter-spacing: -0.02em;
+        margin-bottom: 0.5rem;
+    }
+
+    .result-subtitle {
+        font-size: 1.05rem;
+        color: var(--text-secondary);
+        margin-bottom: 2rem;
+    }
+
+    .failure-details-card {
+        background: #ffffff;
+        border: 1px solid var(--accent-rose-border);
+        border-radius: var(--radius-xl);
+        padding: 2rem;
+        box-shadow: var(--shadow-sm);
+        text-align: left;
+        margin-bottom: 2.5rem;
+    }
+
+    .failure-details-title {
+        font-size: 1.1rem;
+        font-weight: 800;
+        color: var(--accent-rose);
+        margin-bottom: 1rem;
+        padding-bottom: 0.75rem;
+        border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .failure-reasons-list {
+        list-style: none;
+        display: flex;
+        flex-direction: column;
+        gap: 0.75rem;
+        color: var(--text-secondary);
+        font-size: 0.925rem;
+    }
+
+    .failure-reasons-list li {
+        display: flex;
+        gap: 0.5rem;
+        align-items: baseline;
+    }
+
+    .bullet-dot {
+        color: var(--accent-rose);
+        font-weight: 800;
+        font-size: 1.2rem;
+    }
+
+    .result-actions {
+        display: flex;
+        gap: 1rem;
+        justify-content: center;
+    }
+
+    .result-actions .btn {
+        flex: 1;
+    }
+
+    @media (max-width: 600px) {
+        .result-actions {
+            flex-direction: column;
+        }
+        .failure-details-card {
+            padding: 1.5rem;
+        }
+    }
+</style>
+{% endblock %}

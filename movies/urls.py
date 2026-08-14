@@ -1,6 +1,7 @@
 from django.urls import path, include
 from rest_framework.routers import DefaultRouter
 
+from django.contrib import admin
 from . import views
 from . import booking_views
 from . import payment_views
@@ -45,7 +46,7 @@ urlpatterns = [
     path(
         "recommendations/",
         recommendation_views.user_recommendations,
-        name="user_recommendations"
+        name="recommendations"
     ),
 
     path(
@@ -177,14 +178,6 @@ urlpatterns = [
         payment_views.simulate_duplicate_webhook,
         name="simulate_duplicate_webhook"
     ),
-
-    # REST API endpoints
-    path("api/", include(router.urls)),
-
-    # Admin Analytics Dashboard
-    path("admin/analytics/", admin_views.analytics_dashboard, name="analytics_dashboard"),
-    path("admin/analytics/api/", admin_views.analytics_api, name="analytics_api"),
-    path("admin/analytics/export/", admin_views.export_analytics, name="export_analytics"),
 
     # Admin Analytics API
     path("api/analytics/summary/", api_views.analytics_summary, name="analytics_summary"),

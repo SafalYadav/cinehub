@@ -1,68 +1,39 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Dashboard - Cinehub</title>
-    <link rel="stylesheet" href="{% static 'css/style.css' %}">
-</head>
-<body>
-    <nav class="navbar">
-        <div class="nav-brand">
-            <a href="{% url 'movie_list' %}">🎬 Cinehub</a>
-        </div>
-        <div class="nav-links">
-            <a href="{% url 'movie_list' %}">Movies</a>
-            <a href="{% url 'booking' %}">Book Tickets</a>
-            <a href="{% url 'reservation' %}">My Reservations</a>
-            <a href="{% url 'profile' %}">Profile</a>
-            <a href="{% url 'logout' %}">Logout</a>
-        </div>
-    </nav>
-    
-    <div class="container">
-        <div class="welcome-banner">
-            <h1>Welcome back, {{ user.username }}! 👋</h1>
-            <p>Here's what's happening with your account</p>
-        </div>
-        
-        <div class="dashboard-grid">
-            <div class="dashboard-section">
-                <h2>My Bookings</h2>
-                {% if bookings %}
-                    <div class="booking-list">
-                        {% for booking in bookings %}
-                            <div class="booking-card">
-                                <h3>{{ booking.show.movie.title }}</h3>
-                                <p>{{ booking.show.date }} at {{ booking.show.show_time }}</p>
-                                <p class="booking-status status-{{ booking.status }}">{{ booking.status|upper }}</p>
-                                <p class="booking-total">Total: ${{ booking.total_amount }}</p>
-                            </div>
-                        {% endfor %}
-                    </div>
-                {% else %}
-                    <p class="no-items">No bookings yet. Start exploring movies!</p>
-                {% endif %}
-            </div>
-            
-            <div class="dashboard-section">
-                <h2>My Reservations</h2>
-                {% if reservations %}
-                    <div class="reservation-list">
-                        {% for reservation in reservations %}
-                            <div class="reservation-card">
-                                <h3>{{ reservation.show.movie.title }}</h3>
-                                <p>{{ reservation.show.date }} at {{ reservation.show.show_time }}</p>
-                                <p class="reservation-status status-{{ reservation.status }}">{{ reservation.status|upper }}</p>
-                                <p class="reservation-expires">Expires: {{ reservation.expires_at }}</p>
-                            </div>
-                        {% endfor %}
-                    </div>
-                {% else %}
-                    <p class="no-items">No active reservations</p>
-                {% endif %}
-            </div>
-        </div>
+{% extends "movies/base.html" %}
+
+{% block title %}User Dashboard - CineHub{% endblock %}
+
+{% block content %}
+<div class="page-container" style="max-width: 1200px; margin: 0 auto; padding: 3rem 1.5rem 6rem;">
+    <div style="margin-bottom: 2rem;">
+        <span class="badge badge-rating">ACCOUNT DASHBOARD</span>
+        <h1 style="font-size: 2rem; font-weight: 800; color: var(--text-primary); margin-top: 0.5rem;">Welcome back, {{ user.first_name|default:user.username }}! 👋</h1>
+        <p style="color: var(--text-secondary);">Here's an overview of your bookings and activities.</p>
     </div>
-</body>
-</html>
+
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1.5rem; margin-bottom: 3rem;">
+        <a href="{% url 'booking_history' %}" class="card card-interactive" style="padding: 2rem; display: flex; align-items: center; gap: 1.5rem; text-decoration: none;">
+            <span style="font-size: 2.5rem;">🎟️</span>
+            <div>
+                <h3 style="font-size: 1.2rem; font-weight: 800;">My Bookings</h3>
+                <p style="font-size: 0.9rem; color: var(--text-secondary);">View confirmed tickets and download PDF passes</p>
+            </div>
+        </a>
+
+        <a href="{% url 'payment_history' %}" class="card card-interactive" style="padding: 2rem; display: flex; align-items: center; gap: 1.5rem; text-decoration: none;">
+            <span style="font-size: 2.5rem;">💳</span>
+            <div>
+                <h3 style="font-size: 1.2rem; font-weight: 800;">Payment History</h3>
+                <p style="font-size: 0.9rem; color: var(--text-secondary);">View receipts and transaction logs</p>
+            </div>
+        </a>
+
+        <a href="{% url 'recommendations' %}" class="card card-interactive" style="padding: 2rem; display: flex; align-items: center; gap: 1.5rem; text-decoration: none;">
+            <span style="font-size: 2.5rem;">🎯</span>
+            <div>
+                <h3 style="font-size: 1.2rem; font-weight: 800;">For You</h3>
+                <p style="font-size: 0.9rem; color: var(--text-secondary);">Personalized recommendations</p>
+            </div>
+        </a>
+    </div>
+</div>
+{% endblock %}

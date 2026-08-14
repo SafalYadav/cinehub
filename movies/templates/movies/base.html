@@ -1,0 +1,857 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}CineHub - Premium Movie Experience{% endblock %}</title>
+    <!-- Google Fonts: Plus Jakarta Sans & Outfit for modern cinematic elegance -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700;800&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            /* Palette: Premium Light Cinematic */
+            --bg-canvas: #f8f9fc;
+            --bg-canvas-subtle: #f1f4f9;
+            --bg-surface: #ffffff;
+            --bg-surface-glass: rgba(255, 255, 255, 0.88);
+            --bg-surface-sunken: #f8fafc;
+            
+            --border-subtle: #e8ecf3;
+            --border-medium: #d8e1ec;
+            --border-strong: #94a3b8;
+            --border-focus: #2563eb;
+            
+            --text-primary: #0f172a;
+            --text-secondary: #475569;
+            --text-tertiary: #94a3b8;
+            --text-on-dark: #ffffff;
+            
+            --accent-brand: #1e293b;
+            --accent-brand-hover: #0f172a;
+            --accent-blue: #2563eb;
+            --accent-blue-hover: #1d4ed8;
+            --accent-blue-subtle: #eff6ff;
+            --accent-blue-border: #bfdbfe;
+            
+            --accent-gold: #c59b27;
+            --accent-gold-hover: #b38715;
+            --accent-gold-subtle: #fef9ee;
+            --accent-gold-border: #f9e2af;
+            
+            --accent-emerald: #059669;
+            --accent-emerald-subtle: #ecfdf5;
+            --accent-emerald-border: #a7f3d0;
+            
+            --accent-rose: #e11d48;
+            --accent-rose-subtle: #fff1f2;
+            --accent-rose-border: #fecdd3;
+            
+            --accent-amber: #d97706;
+            --accent-amber-subtle: #fffbeb;
+            --accent-amber-border: #fde68a;
+            
+            --shadow-xs: 0 1px 2px rgba(15, 23, 42, 0.04);
+            --shadow-sm: 0 2px 4px rgba(15, 23, 42, 0.05);
+            --shadow-md: 0 6px 16px -2px rgba(15, 23, 42, 0.07), 0 2px 4px -1px rgba(15, 23, 42, 0.04);
+            --shadow-lg: 0 14px 28px -4px rgba(15, 23, 42, 0.08), 0 6px 10px -2px rgba(15, 23, 42, 0.04);
+            --shadow-xl: 0 24px 44px -8px rgba(15, 23, 42, 0.12), 0 10px 16px -4px rgba(15, 23, 42, 0.05);
+            --shadow-glow: 0 0 25px rgba(197, 155, 39, 0.18);
+            
+            --radius-sm: 8px;
+            --radius-md: 12px;
+            --radius-lg: 18px;
+            --radius-xl: 24px;
+            --radius-full: 9999px;
+            
+            --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            --font-display: 'Outfit', 'Plus Jakarta Sans', sans-serif;
+            
+            --transition-fast: 0.15s cubic-bezier(0.4, 0, 0.2, 1);
+            --transition-base: 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+            --transition-smooth: 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        *, *::before, *::after {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+            -webkit-text-size-adjust: 100%;
+        }
+
+        body {
+            font-family: var(--font-sans);
+            background-color: var(--bg-canvas);
+            color: var(--text-primary);
+            min-height: 100vh;
+            line-height: 1.6;
+            display: flex;
+            flex-direction: column;
+            overflow-x: hidden;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+
+        /* Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: var(--bg-canvas-subtle);
+        }
+        ::-webkit-scrollbar-thumb {
+            background: var(--border-medium);
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--text-tertiary);
+        }
+
+        /* Typography */
+        h1, h2, h3, h4, h5, h6 {
+            font-family: var(--font-display);
+            color: var(--text-primary);
+            font-weight: 700;
+            letter-spacing: -0.025em;
+            line-height: 1.25;
+        }
+
+        p {
+            color: var(--text-secondary);
+        }
+
+        a {
+            color: inherit;
+            text-decoration: none;
+        }
+
+        /* Top Notification / Banner */
+        .top-glow {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 2px;
+            background: linear-gradient(90deg, #c59b27, #2563eb, #c59b27);
+            z-index: 1100;
+        }
+
+        /* Navigation Bar */
+        .navbar-wrapper {
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            background: var(--bg-surface-glass);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border-bottom: 1px solid var(--border-subtle);
+            box-shadow: var(--shadow-xs);
+            transition: all var(--transition-base);
+        }
+
+        .navbar {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0.85rem 1.5rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 1.5rem;
+        }
+
+        .navbar-brand {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            text-decoration: none;
+            font-family: var(--font-display);
+            font-size: 1.55rem;
+            font-weight: 800;
+            color: var(--text-primary);
+            letter-spacing: -0.03em;
+            transition: transform var(--transition-fast);
+        }
+
+        .navbar-brand:hover {
+            transform: scale(1.02);
+        }
+
+        .brand-icon {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 38px;
+            height: 38px;
+            background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+            color: #ffffff;
+            border-radius: var(--radius-md);
+            font-size: 1.1rem;
+            box-shadow: var(--shadow-sm);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .brand-accent {
+            color: var(--accent-gold);
+            font-weight: 800;
+        }
+
+        .navbar-nav {
+            display: flex;
+            gap: 0.35rem;
+            align-items: center;
+        }
+
+        .nav-link {
+            color: var(--text-secondary);
+            font-weight: 600;
+            font-size: 0.925rem;
+            padding: 0.55rem 1rem;
+            border-radius: var(--radius-md);
+            transition: all var(--transition-fast);
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .nav-link:hover {
+            color: var(--text-primary);
+            background-color: var(--bg-canvas-subtle);
+            transform: translateY(-1px);
+        }
+
+        .nav-link.active {
+            color: var(--accent-blue);
+            background-color: var(--accent-blue-subtle);
+            font-weight: 700;
+        }
+
+        .navbar-actions {
+            display: flex;
+            align-items: center;
+            gap: 0.85rem;
+        }
+
+        .user-pill {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 0.4rem 0.85rem 0.4rem 0.45rem;
+            background: var(--bg-canvas-subtle);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-full);
+            font-size: 0.875rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            text-decoration: none;
+            transition: all var(--transition-fast);
+        }
+
+        .user-pill:hover {
+            border-color: var(--border-medium);
+            background: #ffffff;
+            box-shadow: var(--shadow-xs);
+        }
+
+        .user-avatar-mini {
+            width: 28px;
+            height: 28px;
+            border-radius: var(--radius-full);
+            background: linear-gradient(135deg, #2563eb, #1d4ed8);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.75rem;
+            font-weight: 700;
+        }
+
+        /* Buttons Standard System */
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 0.75rem 1.4rem;
+            font-family: var(--font-sans);
+            font-size: 0.925rem;
+            font-weight: 600;
+            border-radius: var(--radius-md);
+            border: 1px solid transparent;
+            cursor: pointer;
+            text-decoration: none;
+            transition: all var(--transition-base);
+            white-space: nowrap;
+            line-height: 1.3;
+        }
+
+        .btn:focus-visible {
+            outline: 2px solid var(--accent-blue);
+            outline-offset: 2px;
+        }
+
+        .btn:active {
+            transform: scale(0.98);
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+            color: #ffffff;
+            border-color: #0f172a;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .btn-primary:hover:not(:disabled) {
+            background: linear-gradient(135deg, #0f172a 0%, #020617 100%);
+            color: #ffffff;
+            box-shadow: var(--shadow-md);
+            transform: translateY(-2px);
+        }
+
+        .btn-gold {
+            background: linear-gradient(135deg, #d4af37 0%, #b38715 100%);
+            color: #ffffff;
+            border-color: #b38715;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .btn-gold:hover:not(:disabled) {
+            background: linear-gradient(135deg, #e5c053 0%, #c59b27 100%);
+            box-shadow: 0 6px 20px rgba(197, 155, 39, 0.35);
+            transform: translateY(-2px);
+        }
+
+        .btn-secondary {
+            background: var(--bg-surface);
+            color: var(--text-primary);
+            border-color: var(--border-medium);
+            box-shadow: var(--shadow-xs);
+        }
+
+        .btn-secondary:hover:not(:disabled) {
+            background: var(--bg-canvas-subtle);
+            border-color: var(--border-strong);
+            transform: translateY(-1px);
+        }
+
+        .btn-outline {
+            background: transparent;
+            color: var(--text-secondary);
+            border-color: var(--border-medium);
+        }
+
+        .btn-outline:hover:not(:disabled) {
+            color: var(--text-primary);
+            background: var(--bg-canvas-subtle);
+            border-color: var(--border-strong);
+        }
+
+        .btn-danger {
+            background: var(--accent-rose-subtle);
+            color: var(--accent-rose);
+            border-color: var(--accent-rose-border);
+        }
+
+        .btn-danger:hover:not(:disabled) {
+            background: var(--accent-rose);
+            color: #ffffff;
+            border-color: var(--accent-rose);
+            box-shadow: 0 4px 14px rgba(225, 29, 72, 0.25);
+            transform: translateY(-1px);
+        }
+
+        .btn-sm {
+            padding: 0.5rem 0.9rem;
+            font-size: 0.85rem;
+            border-radius: var(--radius-sm);
+        }
+
+        .btn-lg {
+            padding: 0.95rem 1.85rem;
+            font-size: 1.05rem;
+            border-radius: var(--radius-lg);
+            font-weight: 700;
+        }
+
+        .btn:disabled, .btn.disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            pointer-events: none;
+            transform: none !important;
+            box-shadow: none !important;
+        }
+
+        /* Badges */
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            padding: 0.3rem 0.65rem;
+            border-radius: var(--radius-full);
+            font-size: 0.775rem;
+            font-weight: 700;
+            letter-spacing: 0.02em;
+            text-transform: uppercase;
+            line-height: 1;
+            border: 1px solid transparent;
+        }
+
+        .badge-rating {
+            background: var(--accent-gold-subtle);
+            color: #92400e;
+            border-color: var(--accent-gold-border);
+        }
+
+        .badge-trending {
+            background: var(--accent-rose-subtle);
+            color: var(--accent-rose);
+            border-color: var(--accent-rose-border);
+        }
+
+        .badge-success, .badge-confirmed, .badge-paid {
+            background: var(--accent-emerald-subtle);
+            color: #065f46;
+            border-color: var(--accent-emerald-border);
+        }
+
+        .badge-pending, .badge-created, .badge-reserved {
+            background: var(--accent-amber-subtle);
+            color: #92400e;
+            border-color: var(--accent-amber-border);
+        }
+
+        .badge-failed, .badge-cancelled {
+            background: var(--accent-rose-subtle);
+            color: var(--accent-rose);
+            border-color: var(--accent-rose-border);
+        }
+
+        .badge-refunded {
+            background: var(--accent-blue-subtle);
+            color: #1e40af;
+            border-color: var(--accent-blue-border);
+        }
+
+        /* Standard Cards */
+        .card {
+            background: var(--bg-surface);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow-sm);
+            transition: all var(--transition-base);
+            overflow: hidden;
+        }
+
+        .card:hover {
+            box-shadow: var(--shadow-md);
+            border-color: var(--border-medium);
+        }
+
+        .card-interactive:hover {
+            transform: translateY(-4px);
+            box-shadow: var(--shadow-lg);
+            border-color: rgba(37, 99, 235, 0.2);
+        }
+
+        /* Form Inputs */
+        .form-group {
+            margin-bottom: 1.25rem;
+            display: flex;
+            flex-direction: column;
+            gap: 0.4rem;
+        }
+
+        .form-label {
+            font-size: 0.875rem;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .form-control, .input, .select, select, input[type="text"], input[type="email"], input[type="password"], input[type="number"], textarea {
+            width: 100%;
+            padding: 0.75rem 1rem;
+            font-family: var(--font-sans);
+            font-size: 0.95rem;
+            color: var(--text-primary);
+            background-color: #ffffff;
+            border: 1px solid var(--border-medium);
+            border-radius: var(--radius-md);
+            outline: none;
+            transition: all var(--transition-fast);
+        }
+
+        .form-control:focus, .input:focus, select:focus, input:focus, textarea:focus {
+            border-color: var(--accent-blue);
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+        }
+
+        .form-control::placeholder, input::placeholder, textarea::placeholder {
+            color: var(--text-tertiary);
+        }
+
+        /* Alerts & Flash Messages */
+        .messages-container {
+            max-width: 1400px;
+            margin: 1.25rem auto 0;
+            padding: 0 1.5rem;
+        }
+
+        .alert {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            padding: 0.95rem 1.25rem;
+            border-radius: var(--radius-md);
+            font-size: 0.925rem;
+            font-weight: 500;
+            margin-bottom: 0.75rem;
+            box-shadow: var(--shadow-xs);
+            border: 1px solid transparent;
+            animation: slideDown 0.3s ease;
+        }
+
+        .alert-success {
+            background-color: var(--accent-emerald-subtle);
+            color: #065f46;
+            border-color: var(--accent-emerald-border);
+        }
+
+        .alert-error, .alert-danger {
+            background-color: var(--accent-rose-subtle);
+            color: #9f1239;
+            border-color: var(--accent-rose-border);
+        }
+
+        .alert-info {
+            background-color: var(--accent-blue-subtle);
+            color: #1e40af;
+            border-color: var(--accent-blue-border);
+        }
+
+        .alert-warning {
+            background-color: var(--accent-amber-subtle);
+            color: #92400e;
+            border-color: var(--accent-amber-border);
+        }
+
+        .alert-close {
+            background: transparent;
+            border: none;
+            font-size: 1.1rem;
+            cursor: pointer;
+            opacity: 0.6;
+            color: inherit;
+            transition: opacity var(--transition-fast);
+        }
+
+        .alert-close:hover {
+            opacity: 1;
+        }
+
+        /* Layout Container */
+        .main-content {
+            flex: 1;
+            width: 100%;
+        }
+
+        /* Global Footer */
+        .footer {
+            background: #ffffff;
+            border-top: 1px solid var(--border-subtle);
+            padding: 4rem 1.5rem 2rem;
+            margin-top: 5rem;
+            color: var(--text-secondary);
+            font-size: 0.925rem;
+        }
+
+        .footer-inner {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: 2fr 1fr 1fr 1fr;
+            gap: 3rem;
+            padding-bottom: 3rem;
+            border-bottom: 1px solid var(--border-subtle);
+        }
+
+        .footer-brand {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+            max-width: 360px;
+        }
+
+        .footer-brand p {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+            line-height: 1.6;
+        }
+
+        .footer-col h4 {
+            font-size: 0.95rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            margin-bottom: 1.25rem;
+        }
+
+        .footer-links {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 0.65rem;
+        }
+
+        .footer-links a {
+            color: var(--text-secondary);
+            transition: color var(--transition-fast);
+        }
+
+        .footer-links a:hover {
+            color: var(--accent-blue);
+        }
+
+        .footer-bottom {
+            max-width: 1400px;
+            margin: 2rem auto 0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.85rem;
+            color: var(--text-tertiary);
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        /* Animations */
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(18px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-12px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes scaleIn {
+            from {
+                opacity: 0;
+                transform: scale(0.92);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        @keyframes pulseGently {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.03); }
+        }
+
+        /* Responsive Breakpoints */
+        @media (max-width: 992px) {
+            .footer-inner {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .navbar {
+                padding: 0.75rem 1rem;
+                flex-wrap: wrap;
+            }
+            .navbar-nav {
+                order: 3;
+                width: 100%;
+                overflow-x: auto;
+                padding-top: 0.5rem;
+                border-top: 1px solid var(--border-subtle);
+                justify-content: flex-start;
+            }
+            .nav-link {
+                padding: 0.45rem 0.75rem;
+                font-size: 0.85rem;
+            }
+            .footer-inner {
+                grid-template-columns: 1fr;
+                gap: 2rem;
+            }
+            .footer {
+                padding: 3rem 1rem 1.5rem;
+                margin-top: 3rem;
+            }
+        }
+
+        /* Accessibility: Prefers Reduced Motion */
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after {
+                animation-duration: 0.01ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: 0.01ms !important;
+                scroll-behavior: auto !important;
+            }
+        }
+    </style>
+    {% block extrastyle %}{% endblock %}
+</head>
+<body>
+    <div class="top-glow"></div>
+
+    <!-- Header / Navbar -->
+    <header class="navbar-wrapper">
+        <nav class="navbar" aria-label="Main Navigation">
+            <a href="{% url 'movie_list' %}" class="navbar-brand">
+                <span class="brand-icon">🎬</span>
+                <span>Cine<span class="brand-accent">Hub</span></span>
+            </a>
+
+            <div class="navbar-nav">
+                <a href="{% url 'movie_list' %}" class="nav-link {% if request.resolver_match.url_name == 'movie_list' %}active{% endif %}">
+                    Movies
+                </a>
+                <a href="{% url 'movie_discovery' %}" class="nav-link {% if request.resolver_match.url_name == 'movie_discovery' %}active{% endif %}">
+                    Discover
+                </a>
+                {% if user.is_authenticated %}
+                    <a href="{% url 'recommendations' %}" class="nav-link {% if request.resolver_match.url_name == 'recommendations' %}active{% endif %}">
+                        For You
+                    </a>
+                    <a href="{% url 'booking_history' %}" class="nav-link {% if request.resolver_match.url_name == 'booking_history' or request.resolver_match.url_name == 'booking_details' %}active{% endif %}">
+                        My Bookings
+                    </a>
+                    <a href="{% url 'payment_history' %}" class="nav-link {% if request.resolver_match.url_name == 'payment_history' or request.resolver_match.url_name == 'payment_details' %}active{% endif %}">
+                        Payments
+                    </a>
+                {% endif %}
+                {% if user.is_staff %}
+                    <a href="{% url 'analytics_dashboard' %}" class="nav-link {% if request.resolver_match.url_name == 'analytics_dashboard' %}active{% endif %}" style="color: var(--accent-gold);">
+                        📊 Analytics
+                    </a>
+                {% endif %}
+            </div>
+
+            <div class="navbar-actions">
+                {% if user.is_authenticated %}
+                    <a href="{% url 'accounts:profile' %}" class="user-pill" title="View Profile">
+                        <span class="user-avatar-mini">
+                            {{ user.first_name|first|default:user.username|first|upper }}
+                        </span>
+                        <span>{{ user.first_name|default:user.username }}</span>
+                    </a>
+                    <a href="{% url 'accounts:logout' %}" class="btn btn-outline btn-sm">
+                        Logout
+                    </a>
+                {% else %}
+                    <a href="{% url 'accounts:login' %}" class="btn btn-outline btn-sm">
+                        Login
+                    </a>
+                    <a href="{% url 'accounts:register' %}" class="btn btn-primary btn-sm">
+                        Register
+                    </a>
+                {% endif %}
+            </div>
+        </nav>
+    </header>
+
+    <!-- Flash Messages -->
+    {% if messages %}
+        <div class="messages-container" aria-live="polite">
+            {% for message in messages %}
+                <div class="alert alert-{{ message.tags|default:'info' }}">
+                    <span>{{ message }}</span>
+                    <button type="button" class="alert-close" onclick="this.parentElement.remove()" aria-label="Close notification">&times;</button>
+                </div>
+            {% endfor %}
+        </div>
+    {% endif %}
+
+    <!-- Main Content Block -->
+    <main class="main-content">
+        {% block content %}{% endblock %}
+    </main>
+
+    <!-- Premium Footer -->
+    <footer class="footer">
+        <div class="footer-inner">
+            <div class="footer-brand">
+                <a href="{% url 'movie_list' %}" class="navbar-brand">
+                    <span class="brand-icon">🎬</span>
+                    <span>Cine<span class="brand-accent">Hub</span></span>
+                </a>
+                <p>The premier cinematic ticketing platform. Experience state-of-the-art booking, reserved seating, and seamless movie discovery.</p>
+            </div>
+
+            <div class="footer-col">
+                <h4>Navigation</h4>
+                <ul class="footer-links">
+                    <li><a href="{% url 'movie_list' %}">All Movies</a></li>
+                    <li><a href="{% url 'movie_discovery' %}">Discover & Filter</a></li>
+                    {% if user.is_authenticated %}
+                        <li><a href="{% url 'recommendations' %}">Personalized Recommendations</a></li>
+                        <li><a href="{% url 'booking_history' %}">My Booking History</a></li>
+                        <li><a href="{% url 'accounts:profile' %}">Account Settings</a></li>
+                    {% else %}
+                        <li><a href="{% url 'accounts:login' %}">Sign In</a></li>
+                        <li><a href="{% url 'accounts:register' %}">Create Account</a></li>
+                    {% endif %}
+                </ul>
+            </div>
+
+            <div class="footer-col">
+                <h4>Experience</h4>
+                <ul class="footer-links">
+                    <li><a href="{% url 'movie_discovery' %}?sort=popularity">Trending Movies</a></li>
+                    <li><a href="{% url 'movie_discovery' %}?sort=rating">Top Rated Cinema</a></li>
+                    <li><a href="{% url 'movie_discovery' %}?genre=Action">Action & Thriller</a></li>
+                    <li><a href="{% url 'movie_discovery' %}?genre=Drama">Drama & Romance</a></li>
+                </ul>
+            </div>
+
+            <div class="footer-col">
+                <h4>Platform</h4>
+                <ul class="footer-links">
+                    <li><a href="{% url 'movie_list' %}">Support & FAQ</a></li>
+                    <li><a href="{% url 'movie_list' %}">Terms of Service</a></li>
+                    <li><a href="{% url 'movie_list' %}">Privacy Policy</a></li>
+                    {% if user.is_staff %}
+                        <li><a href="{% url 'analytics_dashboard' %}">Admin Dashboard</a></li>
+                    {% endif %}
+                </ul>
+            </div>
+        </div>
+
+        <div class="footer-bottom">
+            <div>&copy; 2026 CineHub Entertainment Inc. All rights reserved.</div>
+            <div>Built for the ultimate cinema experience.</div>
+        </div>
+    </footer>
+
+    {% block extrajs %}{% endblock %}
+</body>
+</html>

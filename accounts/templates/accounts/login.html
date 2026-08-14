@@ -1,0 +1,219 @@
+{% extends "movies/base.html" %}
+
+{% block title %}Login - CineHub{% endblock %}
+
+{% block content %}
+<div class="auth-page-wrapper">
+    <div class="auth-card-container">
+        <div class="auth-header">
+            <span class="auth-brand-pill">🎬 CINEHUB ACCOUNT</span>
+            <h1 class="auth-title">Welcome Back</h1>
+            <p class="auth-subtitle">Sign in to access your booked tickets and personalized movie recommendations.</p>
+        </div>
+
+        <form method="POST" action="{% url 'accounts:login' %}" class="auth-form-body">
+            {% csrf_token %}
+
+            {% if form.errors %}
+                <div class="auth-alert-error">
+                    <span>Invalid username/email or password. Please try again.</span>
+                </div>
+            {% endif %}
+
+            <div class="form-group">
+                <label for="id_username" class="form-label">Username or Email</label>
+                <input type="text" id="id_username" name="username" class="form-control" required placeholder="Enter your username or email" autofocus>
+            </div>
+
+            <div class="form-group">
+                <div class="label-with-link">
+                    <label for="id_password" class="form-label">Password</label>
+                </div>
+                <input type="password" id="id_password" name="password" class="form-control" required placeholder="••••••••">
+            </div>
+
+            <button type="submit" class="btn btn-primary btn-lg btn-auth-submit">
+                <span>Sign In to CineHub</span>
+                <span>→</span>
+            </button>
+        </form>
+
+        <div class="auth-footer-bar">
+            <span>Don't have an account?</span>
+            <a href="{% url 'accounts:register' %}" class="auth-switch-link">Create Account</a>
+        </div>
+
+        <div class="auth-admin-option">
+            <div class="auth-admin-divider">
+                <span>Staff & Management</span>
+            </div>
+            <a href="/admin/login/" class="btn-admin-portal">
+                <span>🔐 Admin Login</span>
+                <span>→</span>
+            </a>
+        </div>
+    </div>
+</div>
+
+<style>
+    .auth-page-wrapper {
+        width: 100%;
+        min-height: 85vh;
+        background-color: var(--bg-canvas);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 4rem 1.5rem;
+    }
+
+    .auth-card-container {
+        width: 100%;
+        max-width: 460px;
+        background: #ffffff;
+        border: 1px solid var(--border-subtle);
+        border-radius: var(--radius-xl);
+        padding: 3rem 2.5rem;
+        box-shadow: var(--shadow-lg);
+        animation: fadeInUp 0.5s ease;
+    }
+
+    .auth-header {
+        text-align: center;
+        margin-bottom: 2rem;
+    }
+
+    .auth-brand-pill {
+        font-size: 0.75rem;
+        font-weight: 800;
+        letter-spacing: 0.1em;
+        color: var(--accent-gold);
+        display: inline-block;
+        margin-bottom: 0.5rem;
+    }
+
+    .auth-title {
+        font-size: 2rem;
+        font-weight: 800;
+        color: var(--text-primary);
+        letter-spacing: -0.03em;
+        margin-bottom: 0.5rem;
+    }
+
+    .auth-subtitle {
+        font-size: 0.95rem;
+        color: var(--text-secondary);
+        line-height: 1.5;
+    }
+
+    .auth-alert-error {
+        background-color: var(--accent-rose-subtle);
+        border: 1px solid var(--accent-rose-border);
+        color: var(--accent-rose);
+        padding: 0.85rem 1rem;
+        border-radius: var(--radius-md);
+        font-size: 0.875rem;
+        font-weight: 600;
+        margin-bottom: 1.5rem;
+    }
+
+    .auth-form-body {
+        display: flex;
+        flex-direction: column;
+        gap: 1.25rem;
+    }
+
+    .label-with-link {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+
+    .btn-auth-submit {
+        width: 100%;
+        margin-top: 0.5rem;
+    }
+
+    .auth-footer-bar {
+        text-align: center;
+        padding-top: 1.75rem;
+        margin-top: 2rem;
+        border-top: 1px solid var(--border-subtle);
+        font-size: 0.925rem;
+        color: var(--text-secondary);
+        display: flex;
+        justify-content: center;
+        gap: 6px;
+    }
+
+    .auth-switch-link {
+        font-weight: 700;
+        color: var(--accent-blue);
+    }
+
+    .auth-switch-link:hover {
+        color: var(--accent-blue-hover);
+        text-decoration: underline;
+    }
+
+    .auth-admin-option {
+        margin-top: 1.5rem;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 0.75rem;
+    }
+
+    .auth-admin-divider {
+        display: flex;
+        align-items: center;
+        width: 100%;
+        color: var(--text-tertiary);
+        font-size: 0.75rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+    }
+
+    .auth-admin-divider::before,
+    .auth-admin-divider::after {
+        content: '';
+        flex: 1;
+        border-bottom: 1px dashed var(--border-subtle);
+    }
+
+    .auth-admin-divider span {
+        padding: 0 0.75rem;
+    }
+
+    .btn-admin-portal {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.5rem;
+        width: 100%;
+        padding: 0.7rem 1.25rem;
+        background: #f8fafc;
+        border: 1px solid var(--border-subtle);
+        border-radius: var(--radius-md);
+        color: var(--text-primary);
+        font-size: 0.875rem;
+        font-weight: 700;
+        text-decoration: none;
+        transition: all 0.2s ease;
+    }
+
+    .btn-admin-portal:hover {
+        background: #ffffff;
+        border-color: #6366f1;
+        color: #4f46e5;
+        box-shadow: 0 4px 12px rgba(99, 102, 241, 0.12);
+        transform: translateY(-1px);
+    }
+
+    @media (max-width: 500px) {
+        .auth-card-container {
+            padding: 2rem 1.5rem;
+        }
+    }
+</style>
+{% endblock %}

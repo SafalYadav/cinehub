@@ -6,3 +6,23 @@ db.sqlite3
 media/
 .vscode/
 .DS_Store
+
+# Python
+venv/
+__pycache__/
+*.pyc
+
+# Environment / secrets
+.env
+.env.*
+
+# Database / local data
+db.sqlite3
+dump.rdb
+
+# AI tool history
+.aider.chat.history.md
+.aider.input.history
+
+# macOS
+.DS_Store

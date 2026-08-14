@@ -43,7 +43,7 @@ if CELERY_AVAILABLE:
             
             # Generate ticket PDF
             ticket_url = TicketService.generate_and_save_ticket(booking)
-            ticket_path = ticket_url.replace(settings.MEDIA_URL, settings.MEDIA_ROOT)
+            ticket_path = TicketService.get_ticket_path(booking)
             
             # Prepare email content
             subject = f"🎬 Booking Confirmed - {booking.movie.title}"
@@ -209,49 +209,44 @@ class EmailService:
     def send_booking_confirmation(booking):
         """
         Trigger booking confirmation email.
-        Synchronous in test mode, asynchronous in production.
-        
-        Args:
-            booking: Booking instance
+        Synchronous in test mode or fallback, asynchronous in production.
         """
         if not CELERY_AVAILABLE or EmailService._is_test_mode():
-            # Execute synchronously (test mode or Celery not available)
             _send_booking_confirmation_sync(booking.id)
         else:
-            # Execute asynchronously via Celery
-            send_booking_confirmation_email.delay(booking.id)
+            try:
+                send_booking_confirmation_email.delay(booking.id)
+            except Exception as e:
+                logger.warning(f"Celery async email dispatch failed, sending sync: {e}")
+                _send_booking_confirmation_sync(booking.id)
     
     @staticmethod
     def send_payment_failure(payment):
         """
         Trigger payment failure email.
-        Synchronous in test mode, asynchronous in production.
-        
-        Args:
-            payment: Payment instance
         """
         if not CELERY_AVAILABLE or EmailService._is_test_mode():
-            # Execute synchronously (test mode or Celery not available)
             _send_payment_failed_sync(payment.id)
         else:
-            # Execute asynchronously via Celery
-            send_payment_failed_email.delay(payment.id)
+            try:
+                send_payment_failed_email.delay(payment.id)
+            except Exception as e:
+                logger.warning(f"Celery async email dispatch failed, sending sync: {e}")
+                _send_payment_failed_sync(payment.id)
     
     @staticmethod
     def send_refund_confirmation(payment):
         """
         Trigger refund confirmation email.
-        Synchronous in test mode, asynchronous in production.
-        
-        Args:
-            payment: Payment instance
         """
         if not CELERY_AVAILABLE or EmailService._is_test_mode():
-            # Execute synchronously (test mode or Celery not available)
             _send_refund_confirmation_sync(payment.id)
         else:
-            # Execute asynchronously via Celery
-            send_refund_confirmation_email.delay(payment.id)
+            try:
+                send_refund_confirmation_email.delay(payment.id)
+            except Exception as e:
+                logger.warning(f"Celery async email dispatch failed, sending sync: {e}")
+                _send_refund_confirmation_sync(payment.id)
 
 
 # Synchronous fallback functions for test mode
@@ -294,7 +289,7 @@ def _send_booking_confirmation_sync(booking_id):
         email.attach_alternative(html_content, "text/html")
         
         if ticket_url:
-            ticket_path = ticket_url.replace(settings.MEDIA_URL, settings.MEDIA_ROOT)
+            ticket_path = TicketService.get_ticket_path(booking)
             if ticket_path and os.path.exists(ticket_path):
                 email.attach_file(
                     ticket_path,

@@ -1,0 +1,375 @@
+{% extends "movies/base.html" %}
+
+{% block title %}My Profile & Account - CineHub{% endblock %}
+
+{% block content %}
+<div class="profile-page-wrapper">
+    <div class="profile-container">
+        <!-- Profile Header Hero -->
+        <div class="profile-hero-card">
+            <div class="profile-avatar-box">
+                <div class="avatar-circle-large">
+                    {{ user.first_name|first|default:user.username|first|upper }}
+                </div>
+            </div>
+
+            <div class="profile-title-col">
+                <div class="user-role-badge">
+                    {% if user.is_staff %}STAFF ADMIN{% else %}CINEHUB MEMBER{% endif %}
+                </div>
+                <h1 class="user-display-name">
+                    {{ user.first_name }} {{ user.last_name|default:user.username }}
+                </h1>
+                <div class="user-contact-row">
+                    <span>📧 {{ user.email }}</span>
+                    <span>•</span>
+                    <span>👤 @{{ user.username }}</span>
+                    <span>•</span>
+                    <span>📅 Joined {{ user.date_joined|date:"M Y" }}</span>
+                </div>
+            </div>
+
+            <div class="profile-quick-actions">
+                <a href="{% url 'accounts:logout' %}" class="btn btn-outline btn-sm">
+                    Logout
+                </a>
+            </div>
+        </div>
+
+        <!-- Metric KPI Cards -->
+        <section class="profile-stats-grid">
+            <div class="stat-kpi-card">
+                <div class="kpi-icon-wrap icon-blue">🎟️</div>
+                <div class="kpi-content">
+                    <span class="kpi-label">TOTAL BOOKINGS</span>
+                    <span class="kpi-val">{{ bookings|length }}</span>
+                </div>
+            </div>
+
+            <div class="stat-kpi-card">
+                <div class="kpi-icon-wrap icon-green">💰</div>
+                <div class="kpi-content">
+                    <span class="kpi-label">TOTAL SPENT</span>
+                    <span class="kpi-val">₹{{ total_spent }}</span>
+                </div>
+            </div>
+
+            <div class="stat-kpi-card">
+                <div class="kpi-icon-wrap icon-gold">🎬</div>
+                <div class="kpi-content">
+                    <span class="kpi-label">MOVIES WATCHED</span>
+                    <span class="kpi-val">{{ movies_watched }}</span>
+                </div>
+            </div>
+        </section>
+
+        <div class="profile-split-grid">
+            <!-- Left: Edit Account Information -->
+            <div class="profile-section-card">
+                <h2 class="section-title">Edit Account Details</h2>
+                <form method="POST" action="{% url 'accounts:profile' %}" class="profile-form">
+                    {% csrf_token %}
+
+                    <div class="form-row-2">
+                        <div class="form-group">
+                            <label class="form-label">First Name</label>
+                            <input type="text" name="first_name" class="form-control" value="{{ user.first_name }}" placeholder="Jane">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Last Name</label>
+                            <input type="text" name="last_name" class="form-control" value="{{ user.last_name }}" placeholder="Doe">
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Email Address</label>
+                        <input type="email" name="email" class="form-control" value="{{ user.email }}" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Update Password (Leave blank to keep current)</label>
+                        <input type="password" name="password" class="form-control" placeholder="New password">
+                    </div>
+
+                    <button type="submit" class="btn btn-primary">
+                        Save Profile Changes
+                    </button>
+                </form>
+            </div>
+
+            <!-- Right: Quick Navigation & Bookings -->
+            <div class="profile-section-card">
+                <h2 class="section-title">Quick Actions</h2>
+                <div class="quick-links-stack">
+                    <a href="{% url 'booking_history' %}" class="quick-link-item">
+                        <div class="link-item-left">
+                            <span class="link-icon">🎟️</span>
+                            <div>
+                                <div class="link-title">My Movie Bookings</div>
+                                <div class="link-sub">View tickets, showtimes, and download passes</div>
+                            </div>
+                        </div>
+                        <span class="link-arrow">→</span>
+                    </a>
+
+                    <a href="{% url 'payment_history' %}" class="quick-link-item">
+                        <div class="link-item-left">
+                            <span class="link-icon">💳</span>
+                            <div>
+                                <div class="link-title">Payment History</div>
+                                <div class="link-sub">View receipts, transaction IDs, and refund status</div>
+                            </div>
+                        </div>
+                        <span class="link-arrow">→</span>
+                    </a>
+
+                    <a href="{% url 'recommendations' %}" class="quick-link-item">
+                        <div class="link-item-left">
+                            <span class="link-icon">🎯</span>
+                            <div>
+                                <div class="link-title">Personalized Recommendations</div>
+                                <div class="link-sub">Browse movies tailored to your preferences</div>
+                            </div>
+                        </div>
+                        <span class="link-arrow">→</span>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .profile-page-wrapper {
+        width: 100%;
+        background-color: var(--bg-canvas);
+        min-height: 85vh;
+    }
+
+    .profile-container {
+        max-width: 1100px;
+        margin: 0 auto;
+        padding: 3rem 1.5rem 6rem;
+    }
+
+    /* Hero Card */
+    .profile-hero-card {
+        background: #ffffff;
+        border: 1px solid var(--border-subtle);
+        border-radius: var(--radius-xl);
+        padding: 2.5rem;
+        box-shadow: var(--shadow-sm);
+        display: flex;
+        align-items: center;
+        gap: 2rem;
+        margin-bottom: 2.5rem;
+        flex-wrap: wrap;
+        animation: fadeInUp 0.4s ease;
+    }
+
+    .avatar-circle-large {
+        width: 90px;
+        height: 90px;
+        border-radius: 50%;
+        background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+        color: #ffffff;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 2.25rem;
+        font-weight: 800;
+        box-shadow: var(--shadow-md);
+        border: 3px solid #ffffff;
+    }
+
+    .profile-title-col {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        gap: 0.35rem;
+    }
+
+    .user-role-badge {
+        font-size: 0.725rem;
+        font-weight: 800;
+        letter-spacing: 0.1em;
+        color: var(--accent-gold);
+    }
+
+    .user-display-name {
+        font-size: 2rem;
+        font-weight: 800;
+        color: var(--text-primary);
+        letter-spacing: -0.02em;
+    }
+
+    .user-contact-row {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 0.875rem;
+        color: var(--text-secondary);
+        flex-wrap: wrap;
+    }
+
+    /* Stats Grid */
+    .profile-stats-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+        gap: 1.5rem;
+        margin-bottom: 2.5rem;
+    }
+
+    .stat-kpi-card {
+        background: #ffffff;
+        border: 1px solid var(--border-subtle);
+        border-radius: var(--radius-lg);
+        padding: 1.5rem;
+        box-shadow: var(--shadow-sm);
+        display: flex;
+        align-items: center;
+        gap: 1.25rem;
+        transition: transform var(--transition-base), box-shadow var(--transition-base);
+    }
+
+    .stat-kpi-card:hover {
+        transform: translateY(-3px);
+        box-shadow: var(--shadow-md);
+    }
+
+    .kpi-icon-wrap {
+        width: 54px;
+        height: 54px;
+        border-radius: var(--radius-md);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.6rem;
+    }
+
+    .icon-blue { background: var(--accent-blue-subtle); color: var(--accent-blue); }
+    .icon-green { background: var(--accent-emerald-subtle); color: var(--accent-emerald); }
+    .icon-gold { background: var(--accent-gold-subtle); color: var(--accent-gold); }
+
+    .kpi-content {
+        display: flex;
+        flex-direction: column;
+        gap: 0.2rem;
+    }
+
+    .kpi-label {
+        font-size: 0.725rem;
+        font-weight: 800;
+        letter-spacing: 0.05em;
+        color: var(--text-tertiary);
+    }
+
+    .kpi-val {
+        font-size: 1.65rem;
+        font-weight: 800;
+        color: var(--text-primary);
+    }
+
+    /* Split Grid */
+    .profile-split-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 2rem;
+    }
+
+    .profile-section-card {
+        background: #ffffff;
+        border: 1px solid var(--border-subtle);
+        border-radius: var(--radius-xl);
+        padding: 2.25rem;
+        box-shadow: var(--shadow-sm);
+        display: flex;
+        flex-direction: column;
+        gap: 1.5rem;
+    }
+
+    .section-title {
+        font-size: 1.25rem;
+        font-weight: 800;
+        color: var(--text-primary);
+        padding-bottom: 0.75rem;
+        border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .profile-form {
+        display: flex;
+        flex-direction: column;
+        gap: 1.25rem;
+    }
+
+    .form-row-2 {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 1rem;
+    }
+
+    /* Quick Links */
+    .quick-links-stack {
+        display: flex;
+        flex-direction: column;
+        gap: 1rem;
+    }
+
+    .quick-link-item {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 1.25rem;
+        background: var(--bg-canvas-subtle);
+        border: 1px solid var(--border-subtle);
+        border-radius: var(--radius-md);
+        text-decoration: none;
+        transition: all var(--transition-fast);
+    }
+
+    .quick-link-item:hover {
+        background: #ffffff;
+        border-color: var(--border-medium);
+        box-shadow: var(--shadow-xs);
+        transform: translateX(3px);
+    }
+
+    .link-item-left {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+    }
+
+    .link-icon {
+        font-size: 1.5rem;
+    }
+
+    .link-title {
+        font-size: 0.95rem;
+        font-weight: 700;
+        color: var(--text-primary);
+    }
+
+    .link-sub {
+        font-size: 0.8rem;
+        color: var(--text-secondary);
+    }
+
+    .link-arrow {
+        font-weight: 800;
+        color: var(--text-tertiary);
+        transition: transform var(--transition-fast);
+    }
+
+    .quick-link-item:hover .link-arrow {
+        color: var(--accent-blue);
+        transform: translateX(4px);
+    }
+
+    @media (max-width: 900px) {
+        .profile-split-grid {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>
+{% endblock %}

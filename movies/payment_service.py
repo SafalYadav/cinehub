@@ -498,11 +498,7 @@ class BookingService:
             'reservation__show__screen__theater'
         ).prefetch_related(
             'transactions'
-        ).order_by('-created_at').only(
-            'gateway_order_id', 'gateway_payment_id', 'transaction_id', 
-            'status', 'amount', 'currency', 'webhook_received', 
-            'created_at', 'reservation__show__movie__title'
-        )
+        ).order_by('-created_at')
     
     @staticmethod
     def get_booking_details(booking_id):
@@ -515,5 +511,5 @@ class BookingService:
     def get_payment_details(payment_id):
         """Get payment details by gateway payment ID."""
         return Payment.objects.select_related(
-            'user', 'reservation__show__movie'
-        ).prefetch_related('transactions').get(gateway_payment_id=payment_id)
+            'user', 'reservation__show__movie', 'reservation__show__screen__theater'
+        ).prefetch_related('transactions', 'reservation__reserved_seats__seat').get(gateway_payment_id=payment_id)

@@ -1,260 +1,362 @@
-{% extends "base.html" %}
+{% extends "movies/base.html" %}
 
-{% block title %}Booking Details - {{ booking.booking_id }}{% endblock %}
+{% block title %}Booking Details - {{ booking.booking_id }} | CineHub{% endblock %}
 
 {% block content %}
-<div class="container">
-    <h1>🎫 Booking Details</h1>
-    
-    <div class="booking-details-container">
-        <div class="booking-summary">
-            <div class="summary-card">
-                <h2>{{ booking.movie.title }}</h2>
-                <div class="meta-info">
-                    <span class="meta-item">🎬 {{ booking.theatre.name }}</span>
-                    <span class="meta-item">🏢 {{ booking.screen.name }}</span>
-                    <span class="meta-item">🕐 {{ booking.show.show_datetime|date:"F d, Y" }} at {{ booking.show.show_datetime|time:"g:i A" }}</span>
-                </div>
-                <div class="status-badge">
-                    <span class="badge badge-{{ booking.status|lower }}">{{ booking.status }}</span>
-                </div>
-            </div>
-            
-            <div class="ticket-actions">
+<div class="booking-detail-wrapper">
+    <div class="detail-page-container">
+        <!-- Top Back Nav -->
+        <div class="top-nav-bar">
+            <a href="{% url 'booking_history' %}" class="back-link">
+                <span>← Back to My Bookings</span>
+            </a>
+            <div class="nav-actions">
                 {% if booking.status == 'CONFIRMED' %}
-                <a href="{% url 'download_ticket' booking.booking_id %}" class="btn btn-primary">📥 Download Ticket</a>
+                <a href="{% url 'download_ticket' booking.booking_id %}" class="btn btn-gold">
+                    <span>📥 Download PDF Ticket</span>
+                </a>
                 {% endif %}
-                <a href="{% url 'booking_history' %}" class="btn btn-secondary">← Back to Bookings</a>
             </div>
         </div>
-        
-        <div class="detailed-info">
-            <div class="info-section">
-                <h3>📋 Booking Information</h3>
-                <div class="info-grid">
-                    <div class="info-item">
-                        <span class="label">Booking ID</span>
-                        <span class="value">{{ booking.booking_id }}</span>
+
+        <!-- Master Ticket Presentation Card -->
+        <article class="master-ticket-card">
+            <!-- Header section of ticket -->
+            <div class="ticket-headline-bar">
+                <div>
+                    <span class="ticket-tag">DIGITAL MOVIE PASS</span>
+                    <h1 class="ticket-movie-name">{{ booking.movie.title }}</h1>
+                </div>
+                <span class="badge badge-{{ booking.status|lower }} ticket-status-badge">
+                    {{ booking.status }}
+                </span>
+            </div>
+
+            <!-- Main Body Split -->
+            <div class="ticket-body-grid">
+                <!-- Left: Poster -->
+                <div class="ticket-poster-frame">
+                    {% if booking.movie.posters.exists %}
+                        <img src="{{ booking.movie.posters.first.image.url }}" alt="{{ booking.movie.title }}">
+                    {% else %}
+                        <div class="ticket-poster-blank">🎬</div>
+                    {% endif %}
+                </div>
+
+                <!-- Right: Information Columns -->
+                <div class="ticket-info-columns">
+                    <div class="info-block">
+                        <span class="block-label">THEATRE & AUDITORIUM</span>
+                        <div class="block-value bold-text">{{ booking.theatre.name }}</div>
+                        <div class="block-sub">{{ booking.theatre.location }} • {{ booking.screen.name }}</div>
                     </div>
-                    <div class="info-item">
-                        <span class="label">Booking Date</span>
-                        <span class="value">{{ booking.created_at|date:"F d, Y H:i" }}</span>
+
+                    <div class="info-block">
+                        <span class="block-label">SHOW DATE & TIME</span>
+                        <div class="block-value bold-text">📅 {{ booking.show.show_datetime|date:"l, F d, Y" }}</div>
+                        <div class="block-sub">🕐 {{ booking.show.show_datetime|time:"g:i A" }}</div>
                     </div>
-                    <div class="info-item">
-                        <span class="label">Status</span>
-                        <span class="value badge badge-{{ booking.status|lower }}">{{ booking.status }}</span>
-                    </div>
-                    <div class="info-item">
-                        <span class="label">Payment Status</span>
-                        <span class="value badge badge-{{ booking.payment.status|lower }}">{{ booking.payment.status }}</span>
+
+                    <div class="info-block">
+                        <span class="block-label">RESERVED SEATS ({{ booking.seat_count }})</span>
+                        <div class="seats-badges-container">
+                            {% for seat_item in booking.booking_seats.all %}
+                                <div class="seat-badge-item">
+                                    <span class="badge-seat-name">{{ seat_item.seat.row }}{{ seat_item.seat.number }}</span>
+                                    <span class="badge-seat-cost">₹{{ seat_item.price }}</span>
+                                </div>
+                            {% endfor %}
+                        </div>
                     </div>
                 </div>
             </div>
-            
-            <div class="info-section">
-                <h3>💺 Seat Information</h3>
-                <div class="seats-grid">
-                    {% for seat in booking.booking_seats.all %}
-                    <div class="seat-item">
-                        <span class="seat-number">{{ seat.seat.row }}{{ seat.seat.number }}</span>
-                        <span class="seat-price">₹{{ seat.price }}</span>
-                    </div>
-                    {% endfor %}
+
+            <!-- Perforation line -->
+            <div class="ticket-horizontal-perforation">
+                <div class="left-hole"></div>
+                <div class="dashed-line"></div>
+                <div class="right-hole"></div>
+            </div>
+
+            <!-- Footer Details & Transaction Info -->
+            <div class="ticket-footer-ledger">
+                <div class="ledger-item">
+                    <span class="l-lbl">Booking Reference</span>
+                    <span class="l-val code-font">{{ booking.booking_id }}</span>
                 </div>
-                <div class="seat-summary">
-                    <div class="summary-item">
-                        <span class="label">Total Seats</span>
-                        <span class="value">{{ booking.seat_count }}</span>
-                    </div>
-                    <div class="summary-item">
-                        <span class="label">Total Amount</span>
-                        <span class="value amount">₹{{ booking.total_amount }}</span>
-                    </div>
+                <div class="ledger-item">
+                    <span class="l-lbl">Payment Gateway ID</span>
+                    <span class="l-val code-font">{{ booking.payment.gateway_payment_id|default:"N/A" }}</span>
+                </div>
+                <div class="ledger-item">
+                    <span class="l-lbl">Payment Status</span>
+                    <span class="l-val"><span class="badge badge-{{ booking.payment.status|lower }}">{{ booking.payment.status }}</span></span>
+                </div>
+                <div class="ledger-item total-col">
+                    <span class="l-lbl">Total Paid</span>
+                    <span class="l-val highlight-green">₹{{ booking.total_amount }}</span>
                 </div>
             </div>
-            
-            <div class="info-section">
-                <h3>💳 Payment Information</h3>
-                <div class="info-grid">
-                    <div class="info-item">
-                        <span class="label">Order ID</span>
-                        <span class="value code">{{ booking.payment.gateway_order_id }}</span>
-                    </div>
-                    <div class="info-item">
-                        <span class="label">Payment ID</span>
-                        <span class="value code">{{ booking.payment.gateway_payment_id }}</span>
-                    </div>
-                    <div class="info-item">
-                        <span class="label">Amount</span>
-                        <span class="value amount">₹{{ booking.payment.amount }}</span>
-                    </div>
-                </div>
-            </div>
-        </div>
+        </article>
     </div>
 </div>
 
 <style>
-.booking-details-container {
-    display: grid;
-    grid-template-columns: 1fr 2fr;
-    gap: 30px;
-}
+    .booking-detail-wrapper {
+        width: 100%;
+        background-color: var(--bg-canvas);
+        min-height: 85vh;
+    }
 
-.booking-summary {
-    background: rgba(255, 255, 255, 0.05);
-    border-radius: 12px;
-    padding: 25px;
-    border: 1px solid rgba(255, 255, 255, 0.1);
-}
+    .detail-page-container {
+        max-width: 900px;
+        margin: 0 auto;
+        padding: 3rem 1.5rem 6rem;
+    }
 
-.summary-card h2 {
-    margin: 0 0 15px 0;
-    font-size: 24px;
-    color: #ffffff;
-}
+    /* Top Nav */
+    .top-nav-bar {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 2rem;
+    }
 
-.meta-info {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 15px;
-    margin-bottom: 20px;
-}
+    .back-link {
+        font-weight: 700;
+        color: var(--text-secondary);
+        transition: color var(--transition-fast);
+    }
 
-.meta-item {
-    color: #b8b8b8;
-    font-size: 14px;
-}
+    .back-link:hover {
+        color: var(--accent-blue);
+    }
 
-.status-badge {
-    margin-bottom: 20px;
-}
+    /* Master Ticket Card */
+    .master-ticket-card {
+        background: #ffffff;
+        border: 1px solid var(--border-subtle);
+        border-radius: var(--radius-xl);
+        box-shadow: var(--shadow-lg);
+        overflow: hidden;
+        animation: fadeInUp 0.4s ease;
+    }
 
-.badge {
-    padding: 8px 16px;
-    border-radius: 20px;
-    font-size: 14px;
-    font-weight: bold;
-}
+    .ticket-headline-bar {
+        padding: 2.25rem 2.5rem 1.75rem;
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        border-bottom: 1px solid var(--border-subtle);
+        background: linear-gradient(180deg, #ffffff 0%, var(--bg-canvas-subtle) 100%);
+    }
 
-.badge-confirmed {
-    background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
-}
+    .ticket-tag {
+        font-size: 0.75rem;
+        font-weight: 800;
+        letter-spacing: 0.1em;
+        color: var(--accent-gold);
+        display: block;
+        margin-bottom: 0.25rem;
+    }
 
-.badge-pending {
-    background: linear-gradient(135deg, #ffc107 0%, #ff9800 100%);
-    color: #000;
-}
+    .ticket-movie-name {
+        font-size: 2rem;
+        font-weight: 800;
+        color: var(--text-primary);
+        letter-spacing: -0.02em;
+    }
 
-.badge-cancelled {
-    background: linear-gradient(135deg, #6c757d 0%, #5a6268 100%);
-}
+    .ticket-status-badge {
+        font-size: 0.85rem;
+        padding: 0.4rem 0.9rem;
+    }
 
-.badge-failed {
-    background: linear-gradient(135deg, #dc3545 0%, #c82333 100%);
-}
+    /* Body Grid */
+    .ticket-body-grid {
+        padding: 2.5rem;
+        display: grid;
+        grid-template-columns: 200px 1fr;
+        gap: 2.5rem;
+        align-items: start;
+    }
 
-.ticket-actions {
-    display: flex;
-    gap: 10px;
-}
+    .ticket-poster-frame {
+        width: 100%;
+        aspect-ratio: 2 / 3;
+        border-radius: var(--radius-md);
+        overflow: hidden;
+        background: #f1f5f9;
+        box-shadow: var(--shadow-sm);
+        border: 1px solid var(--border-medium);
+    }
 
-.detailed-info {
-    display: flex;
-    flex-direction: column;
-    gap: 25px;
-}
+    .ticket-poster-frame img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
 
-.info-section {
-    background: rgba(255, 255, 255, 0.05);
-    border-radius: 12px;
-    padding: 25px;
-    border: 1px solid rgba(255, 255, 255, 0.1);
-}
+    .ticket-poster-blank {
+        width: 100%;
+        height: 100%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 2.5rem;
+        color: var(--text-tertiary);
+    }
 
-.info-section h3 {
-    margin: 0 0 20px 0;
-    font-size: 18px;
-    color: #ffffff;
-}
+    .ticket-info-columns {
+        display: flex;
+        flex-direction: column;
+        gap: 1.5rem;
+    }
 
-.info-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-    gap: 20px;
-}
+    .info-block {
+        display: flex;
+        flex-direction: column;
+        gap: 0.25rem;
+    }
 
-.info-item {
-    display: flex;
-    flex-direction: column;
-}
+    .block-label {
+        font-size: 0.75rem;
+        font-weight: 800;
+        letter-spacing: 0.05em;
+        color: var(--text-tertiary);
+    }
 
-.label {
-    font-size: 12px;
-    color: #b8b8b8;
-    margin-bottom: 5px;
-}
+    .block-value {
+        font-size: 1.15rem;
+        color: var(--text-primary);
+    }
 
-.value {
-    font-size: 16px;
-    color: #ffffff;
-    font-weight: 500;
-}
+    .bold-text {
+        font-weight: 800;
+    }
 
-.code {
-    font-family: monospace;
-    font-size: 14px;
-}
+    .block-sub {
+        font-size: 0.9rem;
+        color: var(--text-secondary);
+    }
 
-.amount {
-    font-size: 18px;
-    font-weight: bold;
-    color: #4ade80;
-}
+    .seats-badges-container {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin-top: 0.35rem;
+    }
 
-.seats-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(80px, 1fr));
-    gap: 10px;
-    margin-bottom: 20px;
-}
+    .seat-badge-item {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 0.35rem 0.75rem;
+        background: var(--accent-blue-subtle);
+        border: 1px solid var(--accent-blue-border);
+        border-radius: var(--radius-sm);
+        font-size: 0.875rem;
+    }
 
-.seat-item {
-    background: rgba(102, 126, 234, 0.2);
-    border: 1px solid rgba(102, 126, 234, 0.5);
-    border-radius: 8px;
-    padding: 15px;
-    text-align: center;
-}
+    .badge-seat-name {
+        font-weight: 800;
+        color: var(--accent-blue);
+    }
 
-.seat-number {
-    display: block;
-    font-size: 18px;
-    font-weight: bold;
-    color: #ffffff;
-    margin-bottom: 5px;
-}
+    .badge-seat-cost {
+        font-size: 0.75rem;
+        color: var(--text-secondary);
+    }
 
-.seat-price {
-    font-size: 14px;
-    color: #b8b8b8;
-}
+    /* Perforation Line */
+    .ticket-horizontal-perforation {
+        position: relative;
+        display: flex;
+        align-items: center;
+        height: 30px;
+        background-color: transparent;
+    }
 
-.seat-summary {
-    display: flex;
-    justify-content: space-between;
-    padding-top: 20px;
-    border-top: 1px solid rgba(255, 255, 255, 0.1);
-}
+    .left-hole, .right-hole {
+        width: 30px;
+        height: 30px;
+        border-radius: 50%;
+        background-color: var(--bg-canvas);
+        border: 1px solid var(--border-subtle);
+        position: absolute;
+        top: 0;
+    }
 
-.summary-item {
-    display: flex;
-    flex-direction: column;
-}
+    .left-hole { left: -15px; }
+    .right-hole { right: -15px; }
 
-.summary-item .value {
-    font-size: 20px;
-    font-weight: bold;
-}
+    .dashed-line {
+        width: 100%;
+        border-bottom: 2px dashed var(--border-medium);
+    }
+
+    /* Ledger Footer */
+    .ticket-footer-ledger {
+        padding: 2rem 2.5rem;
+        background: var(--bg-canvas-subtle);
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+        gap: 1.5rem;
+    }
+
+    .ledger-item {
+        display: flex;
+        flex-direction: column;
+        gap: 0.35rem;
+    }
+
+    .l-lbl {
+        font-size: 0.75rem;
+        font-weight: 700;
+        color: var(--text-tertiary);
+        text-transform: uppercase;
+    }
+
+    .l-val {
+        font-size: 0.95rem;
+        font-weight: 700;
+        color: var(--text-primary);
+    }
+
+    .code-font {
+        font-family: monospace;
+        font-size: 0.85rem;
+    }
+
+    .total-col {
+        text-align: right;
+    }
+
+    .highlight-green {
+        font-size: 1.55rem;
+        color: var(--accent-emerald);
+    }
+
+    @media (max-width: 768px) {
+        .ticket-body-grid {
+            grid-template-columns: 1fr;
+            padding: 1.5rem;
+        }
+        .ticket-poster-frame {
+            max-width: 160px;
+            margin: 0 auto;
+        }
+        .ticket-headline-bar {
+            padding: 1.5rem;
+            flex-direction: column;
+            gap: 1rem;
+        }
+        .ticket-footer-ledger {
+            padding: 1.5rem;
+        }
+        .total-col {
+            text-align: left;
+        }
+    }
 </style>
 {% endblock %}

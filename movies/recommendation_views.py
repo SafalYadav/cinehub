@@ -19,7 +19,6 @@ def user_recommendations(request):
     return render(request, 'movies/recommendations.html', context)
 
 
-@login_required
 def similar_movies(request, movie_id):
     """
     Show movies similar to a given movie.

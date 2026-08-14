@@ -1,186 +1,651 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <title>{{ movie.title }} - CineHub</title>
+{% extends "movies/base.html" %}
 
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
-</head>
+{% block title %}{{ movie.title }} - Showtimes & Tickets | CineHub{% endblock %}
 
-<body class="bg-dark text-white">
+{% block content %}
+<div class="movie-detail-page">
+    <div class="detail-container">
+        <!-- Navigation Back -->
+        <div class="back-nav">
+            <a href="{% url 'movie_list' %}" class="back-link">
+                <span class="arrow">←</span>
+                <span>Back to Movies</span>
+            </a>
+        </div>
 
-<div class="container py-5">
-
-    <a href="{% url 'movie_list' %}" class="btn btn-outline-light mb-4">
-        ← Back to Movies
-    </a>
-
-    <div class="row">
-
-        <div class="col-md-4">
-
-            {% if movie.posters.first %}
-                <img
-                    src="{{ movie.posters.first.image.url }}"
-                    class="img-fluid rounded shadow"
-                    alt="{{ movie.title }}">
-            {% else %}
-
-                <div class="bg-secondary rounded p-5 text-center">
-
-                    No Poster
-
+        <!-- Movie Main Showcase Card -->
+        <section class="movie-showcase-card">
+            <div class="showcase-poster-side">
+                <div class="poster-frame">
+                    {% if movie.posters.exists %}
+                        <img src="{{ movie.posters.first.image.url }}" alt="{{ movie.title }}" class="main-poster">
+                    {% else %}
+                        <div class="poster-empty">
+                            <span class="empty-icon">🎬</span>
+                            <span>No Poster Available</span>
+                        </div>
+                    {% endif %}
+                    <div class="poster-floating-badges">
+                        <span class="badge badge-rating">⭐ {{ movie.average_rating }} / 10</span>
+                        {% if movie.is_trending %}
+                            <span class="badge badge-trending">🔥 Trending</span>
+                        {% endif %}
+                    </div>
                 </div>
 
-            {% endif %}
-
-        </div>
-
-        <div class="col-md-8">
-
-            <h1 class="display-4">
-
-                {{ movie.title }}
-
-            </h1>
-
-            <div class="mb-3">
-
-                {% for genre in movie.genres.all %}
-
-                    <span class="badge bg-danger">
-
-                        {{ genre.name }}
-
-                    </span>
-
-                {% endfor %}
-
-                <span class="badge bg-info text-dark">
-
-                    {{ movie.language.name }}
-
-                </span>
-
-                <span class="badge bg-warning text-dark">
-
-                    {{ movie.duration }} mins
-
-                </span>
-
-                <span class="badge bg-success">
-
-                    ⭐ {{ movie.average_rating }}
-
-                </span>
-
+                {% if movie.trailer_url %}
+                <a href="{{ movie.trailer_url }}" target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-trailer">
+                    <span>▶</span>
+                    <span>Watch Official Trailer</span>
+                </a>
+                {% endif %}
             </div>
 
-            <p>
+            <div class="showcase-info-side">
+                <div class="header-titles">
+                    <h1 class="main-title">{{ movie.title }}</h1>
+                    {% if movie.age_certification %}
+                        <span class="cert-pill">{{ movie.age_certification }}</span>
+                    {% endif %}
+                </div>
 
-                {{ movie.description }}
+                <!-- Meta Specs Grid -->
+                <div class="specs-grid">
+                    <div class="spec-card">
+                        <span class="spec-label">Duration</span>
+                        <span class="spec-val">⏱ {{ movie.duration }} Mins</span>
+                    </div>
+                    <div class="spec-card">
+                        <span class="spec-label">Language</span>
+                        <span class="spec-val">🗣 {{ movie.language.name }}</span>
+                    </div>
+                    <div class="spec-card">
+                        <span class="spec-label">Release Date</span>
+                        <span class="spec-val">📅 {{ movie.release_date|date:"M d, Y" }}</span>
+                    </div>
+                    <div class="spec-card">
+                        <span class="spec-label">Audience Score</span>
+                        <span class="spec-val highlight-gold">⭐ {{ movie.average_rating }}</span>
+                    </div>
+                </div>
 
-            </p>
+                <!-- Genres -->
+                <div class="detail-section">
+                    <h3 class="section-label">GENRES</h3>
+                    <div class="genre-tags">
+                        {% for genre in movie.genres.all %}
+                            <span class="genre-tag">{{ genre.name }}</span>
+                        {% endfor %}
+                    </div>
+                </div>
 
-            <div class="my-4">
+                <!-- Synopsis -->
+                <div class="detail-section">
+                    <h3 class="section-label">SYNOPSIS</h3>
+                    <p class="movie-desc">{{ movie.description }}</p>
+                </div>
 
-                {% if show %}
+                <!-- Cast if available -->
+                {% if movie.cast.exists %}
+                <div class="detail-section">
+                    <h3 class="section-label">STARRING CAST</h3>
+                    <div class="cast-row">
+                        {% for actor in movie.cast.all %}
+                            <div class="cast-chip">
+                                <span class="cast-name">👤 {{ actor.name }}</span>
+                            </div>
+                        {% endfor %}
+                    </div>
+                </div>
+                {% endif %}
+            </div>
+        </section>
 
-<a
-href="{% url 'seat_selection' show.id %}"
-class="btn btn-success btn-lg">
-
-🎟 Book Tickets
-
-</a>
-
-{% else %}
-
-<button
-class="btn btn-secondary btn-lg"
-disabled>
-
-No Shows Available
-
-</button>
-
-{% endif %}
-
+        <!-- Shows & Bookings Section -->
+        <section class="shows-section" id="showsSection">
+            <div class="section-heading-bar">
+                <div>
+                    <span class="section-subtitle">TICKETS & SHOWTIMES</span>
+                    <h2>🎟️ Available Shows & Theatres</h2>
+                </div>
             </div>
 
-            {% if movie.trailer_url %}
+            {% if movie.shows.exists %}
+            <div class="shows-grid">
+                {% for show_item in movie.shows.all %}
+                <div class="show-card">
+                    <div class="show-header">
+                        <div class="theatre-name">🏢 {{ show_item.screen.theater.name }}</div>
+                        <div class="screen-badge">{{ show_item.screen.name }}</div>
+                    </div>
 
-            <hr>
+                    <div class="theatre-loc">
+                        <span>📍 {{ show_item.screen.theater.location }}</span>
+                    </div>
 
-            <h3>
+                    <div class="show-timing-card">
+                        <div class="show-date">
+                            📅 {{ show_item.show_datetime|date:"l, F d, Y" }}
+                        </div>
+                        <div class="show-time">
+                            🕐 {{ show_item.show_datetime|time:"g:i A" }}
+                        </div>
+                    </div>
 
-                Trailer
+                    <div class="show-pricing">
+                        <span class="price-label">Ticket Price</span>
+                        <span class="price-val">₹{{ show_item.price }}</span>
+                    </div>
 
-            </h3>
-
-            <div class="ratio ratio-16x9">
-
-                <iframe
-                    src="{{ movie.trailer_url }}"
-                    allowfullscreen>
-
-                </iframe>
-
-            </div>
-
-            {% endif %}
-
-        </div>
-
-    </div>
-
-    {% if recommended_movies %}
-
-    <hr class="my-5">
-
-    <h2>
-
-        Recommended Movies
-
-    </h2>
-
-    <div class="row">
-
-        {% for rec in recommended_movies %}
-
-        <div class="col-md-3 mt-3">
-
-            <div class="card bg-secondary text-white h-100">
-
-                <div class="card-body">
-
-                    <h5>
-
-                        {{ rec.title }}
-
-                    </h5>
-
-                    <a
-                        href="{% url 'movie_detail' rec.id %}"
-                        class="btn btn-outline-light">
-
-                        View
-
+                    <a href="{% url 'seat_selection' show_item.id %}" class="btn btn-gold btn-book-show">
+                        <span>Select Seats</span>
+                        <span>→</span>
                     </a>
-
                 </div>
+                {% endfor %}
+            </div>
+            {% else %}
+            <div class="no-shows-card">
+                <div class="empty-icon">🎭</div>
+                <h3>No Shows Scheduled Currently</h3>
+                <p>New showtimes for {{ movie.title }} will be announced soon. Please check back later.</p>
+            </div>
+            {% endif %}
+        </section>
 
+        <!-- Recommended Movies -->
+        {% if recommended_movies %}
+        <section class="recommended-section">
+            <div class="section-heading-bar">
+                <div>
+                    <span class="section-subtitle">SIMILAR GENRES</span>
+                    <h2>🎯 You Might Also Like</h2>
+                </div>
             </div>
 
-        </div>
-
-        {% endfor %}
-
+            <div class="rec-grid">
+                {% for rec in recommended_movies %}
+                <article class="rec-card">
+                    <div class="rec-poster-box">
+                        {% if rec.posters.exists %}
+                            <img src="{{ rec.posters.first.image.url }}" alt="{{ rec.title }}" class="rec-img" loading="lazy">
+                        {% else %}
+                            <div class="rec-placeholder">🎬</div>
+                        {% endif %}
+                        <span class="badge badge-rating rec-badge">⭐ {{ rec.average_rating }}</span>
+                    </div>
+                    <div class="rec-content">
+                        <h4 class="rec-title" title="{{ rec.title }}">{{ rec.title }}</h4>
+                        <div class="rec-meta">
+                            <span>{{ rec.duration }}m</span>
+                            <span>•</span>
+                            <span>{{ rec.language.name }}</span>
+                        </div>
+                        <a href="{% url 'movie_detail' rec.id %}" class="btn btn-secondary btn-sm btn-block">
+                            View Details
+                        </a>
+                    </div>
+                </article>
+                {% endfor %}
+            </div>
+        </section>
+        {% endif %}
     </div>
-
-    {% endif %}
-
 </div>
 
-</body>
-</html>
+<style>
+    .movie-detail-page {
+        width: 100%;
+        background-color: var(--bg-canvas);
+    }
+
+    .detail-container {
+        max-width: 1300px;
+        margin: 0 auto;
+        padding: 2.5rem 1.5rem 6rem;
+    }
+
+    /* Back Nav */
+    .back-nav {
+        margin-bottom: 1.75rem;
+    }
+
+    .back-link {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 0.95rem;
+        font-weight: 700;
+        color: var(--text-secondary);
+        padding: 0.5rem 1rem;
+        background: #ffffff;
+        border: 1px solid var(--border-medium);
+        border-radius: var(--radius-full);
+        box-shadow: var(--shadow-xs);
+        transition: all var(--transition-fast);
+    }
+
+    .back-link:hover {
+        color: var(--accent-blue);
+        border-color: var(--accent-blue-border);
+        transform: translateX(-3px);
+    }
+
+    /* Showcase Card */
+    .movie-showcase-card {
+        background: #ffffff;
+        border: 1px solid var(--border-subtle);
+        border-radius: var(--radius-xl);
+        padding: 2.5rem;
+        box-shadow: var(--shadow-md);
+        display: grid;
+        grid-template-columns: 340px 1fr;
+        gap: 3rem;
+        margin-bottom: 3.5rem;
+        animation: fadeIn 0.5s ease;
+    }
+
+    .showcase-poster-side {
+        display: flex;
+        flex-direction: column;
+        gap: 1.25rem;
+    }
+
+    .poster-frame {
+        position: relative;
+        width: 100%;
+        aspect-ratio: 2 / 3;
+        border-radius: var(--radius-lg);
+        overflow: hidden;
+        box-shadow: var(--shadow-lg);
+        background: #f1f5f9;
+        border: 1px solid var(--border-medium);
+    }
+
+    .main-poster {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        transition: transform var(--transition-smooth);
+    }
+
+    .poster-frame:hover .main-poster {
+        transform: scale(1.03);
+    }
+
+    .poster-empty {
+        width: 100%;
+        height: 100%;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 1rem;
+        color: var(--text-tertiary);
+        font-weight: 600;
+    }
+
+    .poster-floating-badges {
+        position: absolute;
+        top: 14px;
+        left: 14px;
+        right: 14px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        pointer-events: none;
+    }
+
+    .btn-trailer {
+        width: 100%;
+        font-weight: 700;
+    }
+
+    /* Info Side */
+    .showcase-info-side {
+        display: flex;
+        flex-direction: column;
+        gap: 1.75rem;
+    }
+
+    .header-titles {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        flex-wrap: wrap;
+    }
+
+    .main-title {
+        font-size: clamp(2rem, 3.5vw, 2.75rem);
+        font-weight: 800;
+        color: var(--text-primary);
+        letter-spacing: -0.03em;
+        line-height: 1.15;
+    }
+
+    .cert-pill {
+        font-size: 0.85rem;
+        font-weight: 800;
+        padding: 0.3rem 0.75rem;
+        background: var(--bg-canvas-subtle);
+        border: 1px solid var(--border-strong);
+        border-radius: var(--radius-sm);
+        color: var(--text-primary);
+    }
+
+    .specs-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+        gap: 1rem;
+    }
+
+    .spec-card {
+        background: var(--bg-canvas-subtle);
+        border: 1px solid var(--border-subtle);
+        border-radius: var(--radius-md);
+        padding: 0.85rem 1rem;
+        display: flex;
+        flex-direction: column;
+        gap: 0.25rem;
+    }
+
+    .spec-label {
+        font-size: 0.75rem;
+        font-weight: 700;
+        color: var(--text-tertiary);
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+    }
+
+    .spec-val {
+        font-size: 0.975rem;
+        font-weight: 700;
+        color: var(--text-primary);
+    }
+
+    .highlight-gold {
+        color: var(--accent-gold);
+    }
+
+    .detail-section {
+        display: flex;
+        flex-direction: column;
+        gap: 0.6rem;
+    }
+
+    .section-label {
+        font-size: 0.775rem;
+        font-weight: 800;
+        color: var(--text-tertiary);
+        letter-spacing: 0.08em;
+    }
+
+    .genre-tags {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.5rem;
+    }
+
+    .genre-tag {
+        font-size: 0.85rem;
+        font-weight: 600;
+        padding: 0.35rem 0.9rem;
+        background: var(--accent-blue-subtle);
+        border: 1px solid var(--accent-blue-border);
+        border-radius: var(--radius-full);
+        color: var(--accent-blue);
+    }
+
+    .movie-desc {
+        font-size: 1.05rem;
+        color: var(--text-secondary);
+        line-height: 1.7;
+    }
+
+    .cast-row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.5rem;
+    }
+
+    .cast-chip {
+        font-size: 0.85rem;
+        font-weight: 600;
+        padding: 0.35rem 0.85rem;
+        background: var(--bg-canvas-subtle);
+        border: 1px solid var(--border-subtle);
+        border-radius: var(--radius-md);
+        color: var(--text-secondary);
+    }
+
+    /* Shows Section */
+    .shows-section {
+        margin-bottom: 4.5rem;
+    }
+
+    .section-heading-bar {
+        margin-bottom: 1.75rem;
+        padding-bottom: 0.85rem;
+        border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .section-subtitle {
+        font-size: 0.75rem;
+        font-weight: 800;
+        color: var(--accent-gold);
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        display: block;
+        margin-bottom: 0.25rem;
+    }
+
+    .section-heading-bar h2 {
+        font-size: 1.75rem;
+        font-weight: 800;
+        color: var(--text-primary);
+    }
+
+    .shows-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+        gap: 1.5rem;
+    }
+
+    .show-card {
+        background: #ffffff;
+        border: 1px solid var(--border-subtle);
+        border-radius: var(--radius-lg);
+        padding: 1.5rem;
+        box-shadow: var(--shadow-sm);
+        display: flex;
+        flex-direction: column;
+        gap: 1rem;
+        transition: all var(--transition-base);
+    }
+
+    .show-card:hover {
+        transform: translateY(-4px);
+        border-color: var(--accent-gold);
+        box-shadow: var(--shadow-lg), var(--shadow-glow);
+    }
+
+    .show-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 0.75rem;
+    }
+
+    .theatre-name {
+        font-size: 1.1rem;
+        font-weight: 800;
+        color: var(--text-primary);
+    }
+
+    .screen-badge {
+        font-size: 0.75rem;
+        font-weight: 700;
+        padding: 0.25rem 0.65rem;
+        background: var(--bg-canvas-subtle);
+        border: 1px solid var(--border-medium);
+        border-radius: var(--radius-full);
+        color: var(--text-secondary);
+    }
+
+    .theatre-loc {
+        font-size: 0.85rem;
+        color: var(--text-secondary);
+    }
+
+    .show-timing-card {
+        background: var(--bg-canvas-subtle);
+        border: 1px solid var(--border-subtle);
+        border-radius: var(--radius-md);
+        padding: 0.85rem 1rem;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+
+    .show-date {
+        font-size: 0.875rem;
+        font-weight: 600;
+        color: var(--text-secondary);
+    }
+
+    .show-time {
+        font-size: 1rem;
+        font-weight: 800;
+        color: var(--accent-blue);
+    }
+
+    .show-pricing {
+        display: flex;
+        justify-content: space-between;
+        align-items: baseline;
+        padding-top: 0.5rem;
+        border-top: 1px dashed var(--border-subtle);
+    }
+
+    .price-label {
+        font-size: 0.85rem;
+        font-weight: 600;
+        color: var(--text-tertiary);
+    }
+
+    .price-val {
+        font-size: 1.35rem;
+        font-weight: 800;
+        color: var(--accent-emerald);
+    }
+
+    .btn-book-show {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        width: 100%;
+        padding: 0.85rem 1.25rem;
+        border-radius: var(--radius-md);
+        font-weight: 700;
+    }
+
+    .no-shows-card {
+        background: #ffffff;
+        border: 1px solid var(--border-subtle);
+        border-radius: var(--radius-lg);
+        padding: 3.5rem 2rem;
+        text-align: center;
+        box-shadow: var(--shadow-sm);
+    }
+
+    /* Recommended Section */
+    .recommended-section {
+        margin-top: 2rem;
+    }
+
+    .rec-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+        gap: 1.5rem;
+    }
+
+    .rec-card {
+        background: #ffffff;
+        border: 1px solid var(--border-subtle);
+        border-radius: var(--radius-md);
+        overflow: hidden;
+        box-shadow: var(--shadow-xs);
+        transition: all var(--transition-base);
+    }
+
+    .rec-card:hover {
+        transform: translateY(-4px);
+        box-shadow: var(--shadow-md);
+        border-color: var(--border-medium);
+    }
+
+    .rec-poster-box {
+        position: relative;
+        width: 100%;
+        aspect-ratio: 2 / 3;
+        background: #f1f5f9;
+        overflow: hidden;
+    }
+
+    .rec-img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+
+    .rec-placeholder {
+        width: 100%;
+        height: 100%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 2rem;
+        color: var(--text-tertiary);
+    }
+
+    .rec-badge {
+        position: absolute;
+        bottom: 8px;
+        right: 8px;
+    }
+
+    .rec-content {
+        padding: 1rem;
+        display: flex;
+        flex-direction: column;
+        gap: 0.5rem;
+    }
+
+    .rec-title {
+        font-size: 0.95rem;
+        font-weight: 700;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    .rec-meta {
+        font-size: 0.8rem;
+        color: var(--text-secondary);
+        display: flex;
+        gap: 6px;
+    }
+
+    @media (max-width: 992px) {
+        .movie-showcase-card {
+            grid-template-columns: 1fr;
+            gap: 2rem;
+            padding: 1.75rem;
+        }
+        .showcase-poster-side {
+            max-width: 320px;
+            margin: 0 auto;
+        }
+    }
+</style>
+{% endblock %}
