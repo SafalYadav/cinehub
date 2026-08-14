@@ -7,6 +7,7 @@ from . import payment_views
 from . import api_views
 from . import discovery_views
 from . import recommendation_views
+from . import admin_views
 
 # API Router
 router = DefaultRouter()
@@ -179,6 +180,11 @@ urlpatterns = [
 
     # REST API endpoints
     path("api/", include(router.urls)),
+
+    # Admin Analytics Dashboard
+    path("admin/analytics/", admin_views.analytics_dashboard, name="analytics_dashboard"),
+    path("admin/analytics/api/", admin_views.analytics_api, name="analytics_api"),
+    path("admin/analytics/export/", admin_views.export_analytics, name="export_analytics"),
 
     # Admin Analytics API
     path("api/analytics/summary/", api_views.analytics_summary, name="analytics_summary"),

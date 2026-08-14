@@ -1,0 +1,1262 @@
+{% extends "admin/base_site.html" %}
+
+{% block extrastyle %}
+<style>
+    :root {
+        --analytics-bg: #f5f7fb;
+        --analytics-card: #ffffff;
+        --analytics-border: #e5e7eb;
+        --analytics-text: #111827;
+        --analytics-muted: #6b7280;
+        --analytics-primary: #4f46e5;
+        --analytics-success: #059669;
+        --analytics-danger: #dc2626;
+        --analytics-warning: #d97706;
+    }
+
+    body {
+        background: var(--analytics-bg);
+    }
+
+    .analytics-wrapper {
+        max-width: 1500px;
+        margin: 0 auto;
+        padding: 10px 0 40px;
+    }
+
+    /* HEADER */
+
+    .analytics-header {
+        background: linear-gradient(
+            135deg,
+            #1e1b4b,
+            #4f46e5
+        );
+        color: white;
+        border-radius: 18px;
+        padding: 28px;
+        margin-bottom: 22px;
+        box-shadow: 0 10px 30px rgba(31, 41, 55, 0.15);
+    }
+
+    .analytics-header-inner {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 20px;
+        flex-wrap: wrap;
+    }
+
+    .analytics-header h1 {
+        margin: 0 0 7px;
+        color: white;
+        font-size: 28px;
+        font-weight: 800;
+    }
+
+    .analytics-header p {
+        margin: 0;
+        opacity: .85;
+        font-size: 14px;
+    }
+
+    .export-btn {
+        background: white;
+        color: #312e81 !important;
+        padding: 11px 18px;
+        border-radius: 9px;
+        text-decoration: none !important;
+        font-weight: 700;
+        display: inline-block;
+    }
+
+    .export-btn:hover {
+        background: #eef2ff;
+    }
+
+    /* FILTER */
+
+    .analytics-filter {
+        background: white;
+        border: 1px solid var(--analytics-border);
+        border-radius: 14px;
+        padding: 18px;
+        margin-bottom: 22px;
+        display: flex;
+        align-items: end;
+        gap: 15px;
+        flex-wrap: wrap;
+    }
+
+    .filter-group {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+    }
+
+    .filter-group label {
+        font-size: 12px;
+        font-weight: 700;
+        color: var(--analytics-muted);
+    }
+
+    .filter-group input,
+    .filter-group select {
+        min-width: 170px;
+        padding: 9px 11px;
+        border: 1px solid var(--analytics-border);
+        border-radius: 8px;
+        background: white;
+    }
+
+    .filter-btn {
+        border: 0;
+        background: var(--analytics-primary);
+        color: white;
+        padding: 10px 20px;
+        border-radius: 8px;
+        font-weight: 700;
+        cursor: pointer;
+    }
+
+    .filter-btn:hover {
+        background: #4338ca;
+    }
+
+    /* KPI CARDS */
+
+    .analytics-grid {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 18px;
+        margin-bottom: 22px;
+    }
+
+    .analytics-card {
+        background: var(--analytics-card);
+        border: 1px solid var(--analytics-border);
+        border-radius: 15px;
+        padding: 20px;
+        box-shadow: 0 3px 12px rgba(0, 0, 0, .04);
+    }
+
+    .analytics-card-top {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 15px;
+    }
+
+    .analytics-card-title {
+        font-size: 13px;
+        font-weight: 700;
+        color: var(--analytics-muted);
+    }
+
+    .analytics-icon {
+        width: 38px;
+        height: 38px;
+        border-radius: 10px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 19px;
+        background: #eef2ff;
+    }
+
+    .analytics-value {
+        font-size: 27px;
+        font-weight: 800;
+        color: var(--analytics-text);
+    }
+
+    .analytics-sub {
+        margin-top: 5px;
+        font-size: 12px;
+        color: var(--analytics-muted);
+    }
+
+    /* CHART CARDS */
+
+    .analytics-two-column {
+        display: grid;
+        grid-template-columns: 2fr 1fr;
+        gap: 18px;
+        margin-bottom: 22px;
+    }
+
+    .chart-card {
+        background: white;
+        border: 1px solid var(--analytics-border);
+        border-radius: 15px;
+        padding: 20px;
+        min-height: 360px;
+    }
+
+    .section-title {
+        font-size: 17px;
+        font-weight: 800;
+        color: var(--analytics-text);
+        margin: 0 0 5px;
+    }
+
+    .section-subtitle {
+        color: var(--analytics-muted);
+        font-size: 12px;
+        margin-bottom: 18px;
+    }
+
+    .chart-container {
+        height: 270px;
+        position: relative;
+    }
+
+    /* TABLES */
+
+    .table-card {
+        background: white;
+        border: 1px solid var(--analytics-border);
+        border-radius: 15px;
+        padding: 20px;
+        margin-bottom: 22px;
+        overflow-x: auto;
+    }
+
+    .analytics-table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-top: 15px;
+    }
+
+    .analytics-table th {
+        text-align: left;
+        font-size: 12px;
+        color: var(--analytics-muted);
+        background: #f9fafb;
+        padding: 12px;
+        border-bottom: 1px solid var(--analytics-border);
+    }
+
+    .analytics-table td {
+        padding: 13px 12px;
+        border-bottom: 1px solid #f0f1f3;
+        font-size: 13px;
+        color: var(--analytics-text);
+    }
+
+    .analytics-table tr:hover {
+        background: #fafafa;
+    }
+
+    .badge {
+        display: inline-block;
+        padding: 5px 9px;
+        border-radius: 20px;
+        font-size: 11px;
+        font-weight: 700;
+    }
+
+    .badge-green {
+        background: #ecfdf5;
+        color: #047857;
+    }
+
+    .badge-red {
+        background: #fef2f2;
+        color: #b91c1c;
+    }
+
+    .badge-yellow {
+        background: #fffbeb;
+        color: #b45309;
+    }
+
+    /* THREE CARDS */
+
+    .analytics-three-column {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 18px;
+        margin-bottom: 22px;
+    }
+
+    /* EMPTY STATE */
+
+    .empty-state {
+        text-align: center;
+        padding: 50px 20px;
+        color: var(--analytics-muted);
+    }
+
+    .empty-state-icon {
+        font-size: 38px;
+        margin-bottom: 10px;
+    }
+
+    /* RESPONSIVE */
+
+    @media (max-width: 1100px) {
+        .analytics-grid {
+            grid-template-columns: repeat(2, 1fr);
+        }
+
+        .analytics-two-column {
+            grid-template-columns: 1fr;
+        }
+
+        .analytics-three-column {
+            grid-template-columns: 1fr;
+        }
+    }
+
+    @media (max-width: 650px) {
+        .analytics-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .analytics-header {
+            padding: 20px;
+        }
+
+        .analytics-header h1 {
+            font-size: 23px;
+        }
+
+        .analytics-filter {
+            align-items: stretch;
+            flex-direction: column;
+        }
+
+        .filter-group input,
+        .filter-group select {
+            width: 100%;
+            box-sizing: border-box;
+        }
+    }
+</style>
+{% endblock %}
+
+
+{% block content %}
+
+<div class="analytics-wrapper">
+
+    <!-- =====================================================
+         HEADER
+    ====================================================== -->
+
+    <div class="analytics-header">
+
+        <div class="analytics-header-inner">
+
+            <div>
+                <h1>📊 CineHub Analytics</h1>
+
+                <p>
+                    Revenue, bookings, occupancy, movies,
+                    theatres and business insights.
+                </p>
+            </div>
+
+            <a
+                href="{% url 'export_analytics' %}?type=revenue"
+                class="export-btn"
+            >
+                📥 Export Revenue CSV
+            </a>
+
+        </div>
+
+    </div>
+
+
+    <!-- =====================================================
+         FILTER
+    ====================================================== -->
+
+    <form method="get" class="analytics-filter">
+
+        <div class="filter-group">
+
+            <label>START DATE</label>
+
+            <input
+                type="date"
+                name="start_date"
+                value="{{ start_date|default:'' }}"
+            >
+
+        </div>
+
+
+        <div class="filter-group">
+
+            <label>END DATE</label>
+
+            <input
+                type="date"
+                name="end_date"
+                value="{{ end_date|default:'' }}"
+            >
+
+        </div>
+
+
+        <div class="filter-group">
+
+            <label>PERIOD</label>
+
+            <select name="period">
+
+                <option value="daily"
+                    {% if period == "daily" %}selected{% endif %}>
+                    Daily
+                </option>
+
+                <option value="weekly"
+                    {% if period == "weekly" %}selected{% endif %}>
+                    Weekly
+                </option>
+
+                <option value="monthly"
+                    {% if period == "monthly" %}selected{% endif %}>
+                    Monthly
+                </option>
+
+                <option value="yearly"
+                    {% if period == "yearly" %}selected{% endif %}>
+                    Yearly
+                </option>
+
+            </select>
+
+        </div>
+
+
+        <button type="submit" class="filter-btn">
+            🔎 Apply Filter
+        </button>
+
+    </form>
+
+
+    <!-- =====================================================
+         KPI CARDS
+    ====================================================== -->
+
+    <div class="analytics-grid">
+
+        <!-- Revenue -->
+
+        <div class="analytics-card">
+
+            <div class="analytics-card-top">
+
+                <div class="analytics-card-title">
+                    TOTAL REVENUE
+                </div>
+
+                <div class="analytics-icon">
+                    💰
+                </div>
+
+            </div>
+
+            <div class="analytics-value">
+                ₹{{ summary.total_revenue|default:"0" }}
+            </div>
+
+            <div class="analytics-sub">
+                Confirmed bookings
+            </div>
+
+        </div>
+
+
+        <!-- Bookings -->
+
+        <div class="analytics-card">
+
+            <div class="analytics-card-top">
+
+                <div class="analytics-card-title">
+                    TOTAL BOOKINGS
+                </div>
+
+                <div class="analytics-icon">
+                    🎟️
+                </div>
+
+            </div>
+
+            <div class="analytics-value">
+                {{ summary.total_bookings|default:"0" }}
+            </div>
+
+            <div class="analytics-sub">
+                Confirmed bookings
+            </div>
+
+        </div>
+
+
+        <!-- Seats -->
+
+        <div class="analytics-card">
+
+            <div class="analytics-card-top">
+
+                <div class="analytics-card-title">
+                    SEATS BOOKED
+                </div>
+
+                <div class="analytics-icon">
+                    💺
+                </div>
+
+            </div>
+
+            <div class="analytics-value">
+                {{ summary.total_seats_booked|default:"0" }}
+            </div>
+
+            <div class="analytics-sub">
+                Total seats sold
+            </div>
+
+        </div>
+
+
+        <!-- Average -->
+
+        <div class="analytics-card">
+
+            <div class="analytics-card-top">
+
+                <div class="analytics-card-title">
+                    AVG BOOKING VALUE
+                </div>
+
+                <div class="analytics-icon">
+                    📈
+                </div>
+
+            </div>
+
+            <div class="analytics-value">
+                ₹{{ summary.avg_booking_value|default:"0" }}
+            </div>
+
+            <div class="analytics-sub">
+                Average transaction
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- =====================================================
+         REVENUE + BOOKING CHART
+    ====================================================== -->
+
+    <div class="analytics-two-column">
+
+
+        <div class="chart-card">
+
+            <h2 class="section-title">
+                📈 Revenue Trend
+            </h2>
+
+            <div class="section-subtitle">
+                Revenue generated over time
+            </div>
+
+            <div class="chart-container">
+
+                <canvas id="revenueChart"></canvas>
+
+            </div>
+
+        </div>
+
+
+        <div class="chart-card">
+
+            <h2 class="section-title">
+                🎟️ Booking Trend
+            </h2>
+
+            <div class="section-subtitle">
+                Confirmed bookings
+            </div>
+
+            <div class="chart-container">
+
+                <canvas id="bookingChart"></canvas>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- =====================================================
+         THREE STATISTICS
+    ====================================================== -->
+
+    <div class="analytics-three-column">
+
+
+        <!-- Cancellation -->
+
+        <div class="analytics-card">
+
+            <div class="analytics-card-top">
+
+                <div class="analytics-card-title">
+                    CANCELLATION RATE
+                </div>
+
+                <div class="analytics-icon">
+                    ❌
+                </div>
+
+            </div>
+
+            <div class="analytics-value">
+
+                {{ summary.cancellation_rate|default:"0" }}%
+
+            </div>
+
+            <div class="analytics-sub">
+
+                Cancelled reservations
+
+            </div>
+
+        </div>
+
+
+        <!-- Refund -->
+
+        <div class="analytics-card">
+
+            <div class="analytics-card-top">
+
+                <div class="analytics-card-title">
+                    REFUND RATE
+                </div>
+
+                <div class="analytics-icon">
+                    💸
+                </div>
+
+            </div>
+
+            <div class="analytics-value">
+
+                {{ summary.refund_rate|default:"0" }}%
+
+            </div>
+
+            <div class="analytics-sub">
+
+                Refund transactions
+
+            </div>
+
+        </div>
+
+
+        <!-- Refund Amount -->
+
+        <div class="analytics-card">
+
+            <div class="analytics-card-top">
+
+                <div class="analytics-card-title">
+                    TOTAL REFUNDS
+                </div>
+
+                <div class="analytics-icon">
+                    🔄
+                </div>
+
+            </div>
+
+            <div class="analytics-value">
+
+                ₹{{ summary.total_refunds|default:"0" }}
+
+            </div>
+
+            <div class="analytics-sub">
+
+                Refunded amount
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- =====================================================
+         TOP MOVIES
+    ====================================================== -->
+
+    <div class="table-card">
+
+        <h2 class="section-title">
+            🎬 Most Booked Movies
+        </h2>
+
+        <div class="section-subtitle">
+            Movies generating the highest booking volume
+        </div>
+
+
+        {% if movies_data %}
+
+        <table class="analytics-table">
+
+            <thead>
+
+                <tr>
+
+                    <th>#</th>
+
+                    <th>Movie</th>
+
+                    <th>Bookings</th>
+
+                    <th>Seats</th>
+
+                    <th>Revenue</th>
+
+                </tr>
+
+            </thead>
+
+
+            <tbody>
+
+            {% for movie in movies_data %}
+
+                <tr>
+
+                    <td>
+                        <strong>{{ forloop.counter }}</strong>
+                    </td>
+
+                    <td>
+                        🎬 {{ movie.movie__title }}
+                    </td>
+
+                    <td>
+                        {{ movie.booking_count }}
+                    </td>
+
+                    <td>
+                        {{ movie.total_seats }}
+                    </td>
+
+                    <td>
+                        <strong>
+                            ₹{{ movie.total_revenue }}
+                        </strong>
+                    </td>
+
+                </tr>
+
+            {% endfor %}
+
+            </tbody>
+
+        </table>
+
+        {% else %}
+
+        <div class="empty-state">
+
+            <div class="empty-state-icon">
+                🎬
+            </div>
+
+            No movie booking data available.
+
+        </div>
+
+        {% endif %}
+
+    </div>
+
+
+    <!-- =====================================================
+         TOP THEATRES
+    ====================================================== -->
+
+    <div class="table-card">
+
+        <h2 class="section-title">
+            🏢 Top Performing Theatres
+        </h2>
+
+        <div class="section-subtitle">
+            Theatres ranked by revenue
+        </div>
+
+
+        {% if theatres_data %}
+
+        <table class="analytics-table">
+
+            <thead>
+
+                <tr>
+
+                    <th>#</th>
+
+                    <th>Theatre</th>
+
+                    <th>Location</th>
+
+                    <th>Bookings</th>
+
+                    <th>Seats</th>
+
+                    <th>Revenue</th>
+
+                </tr>
+
+            </thead>
+
+
+            <tbody>
+
+            {% for theatre in theatres_data %}
+
+                <tr>
+
+                    <td>
+                        <strong>{{ forloop.counter }}</strong>
+                    </td>
+
+                    <td>
+                        🏢 {{ theatre.theatre__name }}
+                    </td>
+
+                    <td>
+                        {{ theatre.theatre__location }}
+                    </td>
+
+                    <td>
+                        {{ theatre.booking_count }}
+                    </td>
+
+                    <td>
+                        {{ theatre.total_seats }}
+                    </td>
+
+                    <td>
+                        <strong>
+                            ₹{{ theatre.total_revenue }}
+                        </strong>
+                    </td>
+
+                </tr>
+
+            {% endfor %}
+
+            </tbody>
+
+        </table>
+
+        {% else %}
+
+        <div class="empty-state">
+
+            <div class="empty-state-icon">
+                🏢
+            </div>
+
+            No theatre data available.
+
+        </div>
+
+        {% endif %}
+
+    </div>
+
+
+    <!-- =====================================================
+         OCCUPANCY
+    ====================================================== -->
+
+    <div class="table-card">
+
+        <h2 class="section-title">
+            💺 Show Occupancy
+        </h2>
+
+        <div class="section-subtitle">
+            Seat utilization for upcoming and completed shows
+        </div>
+
+
+        {% if occupancy_data %}
+
+        <table class="analytics-table">
+
+            <thead>
+
+                <tr>
+
+                    <th>Movie</th>
+
+                    <th>Theatre</th>
+
+                    <th>Screen</th>
+
+                    <th>Show Time</th>
+
+                    <th>Total Seats</th>
+
+                    <th>Booked</th>
+
+                    <th>Occupancy</th>
+
+                </tr>
+
+            </thead>
+
+
+            <tbody>
+
+            {% for show in occupancy_data %}
+
+                <tr>
+
+                    <td>
+                        🎬 {{ show.movie }}
+                    </td>
+
+                    <td>
+                        {{ show.theater }}
+                    </td>
+
+                    <td>
+                        {{ show.screen }}
+                    </td>
+
+                    <td>
+                        {{ show.show_datetime }}
+                    </td>
+
+                    <td>
+                        {{ show.total_seats }}
+                    </td>
+
+                    <td>
+                        {{ show.booked_seats }}
+                    </td>
+
+                    <td>
+
+                        {% if show.occupancy_rate >= 80 %}
+
+                            <span class="badge badge-green">
+                                {{ show.occupancy_rate }}%
+                            </span>
+
+                        {% elif show.occupancy_rate >= 50 %}
+
+                            <span class="badge badge-yellow">
+                                {{ show.occupancy_rate }}%
+                            </span>
+
+                        {% else %}
+
+                            <span class="badge badge-red">
+                                {{ show.occupancy_rate }}%
+                            </span>
+
+                        {% endif %}
+
+                    </td>
+
+                </tr>
+
+            {% endfor %}
+
+            </tbody>
+
+        </table>
+
+        {% else %}
+
+        <div class="empty-state">
+
+            <div class="empty-state-icon">
+                💺
+            </div>
+
+            No occupancy data available.
+
+        </div>
+
+        {% endif %}
+
+    </div>
+
+
+    <!-- =====================================================
+         PEAK HOURS
+    ====================================================== -->
+
+    <div class="chart-card" style="margin-bottom:22px;">
+
+        <h2 class="section-title">
+            🕐 Peak Booking Hours
+        </h2>
+
+        <div class="section-subtitle">
+            When customers make the most bookings
+        </div>
+
+        <div class="chart-container">
+
+            <canvas id="peakHoursChart"></canvas>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<!-- =========================================================
+     CHART.JS
+========================================================= -->
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+
+<script>
+
+    /*
+     * Revenue data
+     */
+
+    const revenueLabels = [
+        {% for item in revenue_data %}
+            "{{ item.period|date:'d M' }}",
+        {% endfor %}
+    ];
+
+    const revenueValues = [
+        {% for item in revenue_data %}
+            {{ item.total_revenue|default:0 }},
+        {% endfor %}
+    ];
+
+
+    /*
+     * Booking data
+     */
+
+    const bookingLabels = [
+        {% for item in booking_trend %}
+            "{{ item.date|date:'d M' }}",
+        {% endfor %}
+    ];
+
+    const bookingValues = [
+        {% for item in booking_trend %}
+            {{ item.booking_count|default:0 }},
+        {% endfor %}
+    ];
+
+
+    /*
+     * Peak hour data
+     */
+
+    const peakLabels = [
+        {% for item in peak_hours %}
+            "{{ item.hour }}:00",
+        {% endfor %}
+    ];
+
+    const peakValues = [
+        {% for item in peak_hours %}
+            {{ item.booking_count|default:0 }},
+        {% endfor %}
+    ];
+
+
+    /*
+     * Revenue Chart
+     */
+
+    const revenueCanvas =
+        document.getElementById("revenueChart");
+
+    if (revenueCanvas) {
+
+        new Chart(
+            revenueCanvas,
+            {
+                type: "line",
+
+                data: {
+                    labels: revenueLabels,
+
+                    datasets: [
+                        {
+                            label: "Revenue",
+
+                            data: revenueValues,
+
+                            borderWidth: 3,
+
+                            tension: 0.35,
+
+                            fill: true,
+
+                            pointRadius: 3
+                        }
+                    ]
+                },
+
+                options: {
+                    responsive: true,
+
+                    maintainAspectRatio: false,
+
+                    plugins: {
+                        legend: {
+                            display: false
+                        }
+                    },
+
+                    scales: {
+                        y: {
+                            beginAtZero: true
+                        }
+                    }
+                }
+            }
+        );
+
+    }
+
+
+    /*
+     * Booking Chart
+     */
+
+    const bookingCanvas =
+        document.getElementById("bookingChart");
+
+    if (bookingCanvas) {
+
+        new Chart(
+            bookingCanvas,
+            {
+                type: "bar",
+
+                data: {
+                    labels: bookingLabels,
+
+                    datasets: [
+                        {
+                            label: "Bookings",
+
+                            data: bookingValues,
+
+                            borderWidth: 1
+                        }
+                    ]
+                },
+
+                options: {
+                    responsive: true,
+
+                    maintainAspectRatio: false,
+
+                    plugins: {
+                        legend: {
+                            display: false
+                        }
+                    },
+
+                    scales: {
+                        y: {
+                            beginAtZero: true
+                        }
+                    }
+                }
+            }
+        );
+
+    }
+
+
+    /*
+     * Peak Hours Chart
+     */
+
+    const peakCanvas =
+        document.getElementById("peakHoursChart");
+
+    if (peakCanvas) {
+
+        new Chart(
+            peakCanvas,
+            {
+                type: "bar",
+
+                data: {
+                    labels: peakLabels,
+
+                    datasets: [
+                        {
+                            label: "Bookings",
+
+                            data: peakValues,
+
+                            borderWidth: 1
+                        }
+                    ]
+                },
+
+                options: {
+                    responsive: true,
+
+                    maintainAspectRatio: false,
+
+                    plugins: {
+                        legend: {
+                            display: false
+                        }
+                    },
+
+                    scales: {
+                        y: {
+                            beginAtZero: true
+                        }
+                    }
+                }
+            }
+        );
+
+    }
+
+</script>
+
+{% endblock %}
