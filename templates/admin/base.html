@@ -792,6 +792,76 @@
             border-bottom: 1px solid var(--adm-border) !important;
         }
 
+        /* Fix Django Admin Calendar / Datepicker Widget */
+        .calendarbox, .clockbox {
+            margin: 5px auto !important;
+            font-size: 12px;
+            width: 250px !important;
+            text-align: center;
+            background: white;
+            border: 1px solid var(--adm-border) !important;
+            border-radius: var(--adm-radius-md) !important;
+            box-shadow: var(--adm-shadow-md) !important;
+            position: absolute !important;
+            z-index: 9999 !important;
+        }
+
+        .calendarbox table, .clockbox table {
+            width: 100% !important;
+            border-collapse: collapse;
+            margin: 0 !important;
+        }
+
+        .calendarbox caption {
+            background: var(--adm-primary) !important;
+            color: white !important;
+            font-weight: 700;
+            padding: 8px !important;
+            border-radius: var(--adm-radius-md) var(--adm-radius-md) 0 0 !important;
+        }
+
+        .calendarbox th {
+            background: var(--adm-surface-alt) !important;
+            color: var(--adm-text-muted) !important;
+            padding: 6px !important;
+            text-align: center !important;
+        }
+
+        .calendarbox td {
+            padding: 6px !important;
+            text-align: center !important;
+        }
+
+        .calendarbox td a {
+            color: var(--adm-text-main) !important;
+            text-decoration: none !important;
+            display: block;
+            padding: 4px;
+            border-radius: 4px;
+        }
+
+        .calendarbox td a:hover {
+            background: var(--adm-primary-light) !important;
+            color: var(--adm-primary) !important;
+        }
+        .calendarbox .calendarnav-next {
+            position: absolute;
+            top: 8px;
+            color: white !important;
+            font-weight: bold;
+            padding: 0 8px;
+        }
+        .calendarbox .calendarnav-previous { left: 5px; }
+        .calendarbox .calendarnav-next { right: 5px; }
+
+        .calendarbox .calendar-cancel {
+            background: var(--adm-surface-alt) !important;
+            padding: 8px !important;
+            border-top: 1px solid var(--adm-border) !important;
+            border-radius: 0 0 var(--adm-radius-md) var(--adm-radius-md) !important;
+            margin: 0 !important;
+        }
+
         /* RESPONSIVE */
         @media (max-width: 1024px) {
             .admin-sidebar {
